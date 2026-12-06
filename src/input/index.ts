@@ -21,13 +21,8 @@ import { CHUNK, PointerReader, contactRadius } from './pointer';
 import { PEN_EXPIRY_MS, deviceOf } from './devices';
 import { isChord, keyAction, repeatable } from './keys';
 
-export { sanitizeTime } from './pointer';
-export { classifyWheel, createWheelState } from './wheel';
-export type { WheelState } from './wheel';
-export { keyAction } from './keys';
-export type { ArbiterState } from './arbiter';
 
-/** The controller with the hooks app/ needs beyond the frozen contract (see docs/contract-requests/input.md). */
+/** The controller with the hooks app/ needs beyond the InputController contract. */
 export interface InputControllerEx extends InputController {
   /** Pen mode changed (first pen event, 30 min expiry, disablePenMode). Returns an unsubscribe. */
   onPenMode(fn: (on: boolean) => void): () => void;

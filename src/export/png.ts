@@ -16,15 +16,15 @@ import { deviceClass } from '../render/ledger';
 import type { RendererImpl } from '../render/renderer';
 
 /** Margin around the content, as a fraction of its long edge. */
-export const MARGIN = 0.06;
+const MARGIN = 0.06;
 /** Output pixel budget per device class. */
 export const PIXEL_CAPS: Readonly<Record<DeviceClass, number>> = { phone: 8e6, tablet: 16.7e6, desktop: 32e6 };
 /** Target long edge of the output (CSS px of content at the current zoom are scaled toward it). */
-export const TARGET_EDGE = 3000;
+const TARGET_EDGE = 3000;
 /** Main-thread work between yields while drawing (ms). */
 const SLICE_MS = 8;
 
-export interface ExportFrame { box: AABB; pxPerDoc: number; width: number; height: number; k: number }
+interface ExportFrame { box: AABB; pxPerDoc: number; width: number; height: number; k: number }
 
 /** The export framing (pure): margin, density and the capped pixel size. */
 export function exportFrame(content: AABB, cam: Camera, cls: DeviceClass = deviceClass()): ExportFrame {
@@ -47,16 +47,16 @@ export function exportFilename(d = new Date(), ext = 'png'): string {
   return `rise-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.${ext}`;
 }
 
-export interface ExportOptions {
+interface ExportOptions {
   onProgress?(fraction: number): void;
   /** Polled between steps; true aborts (resolves null). */
   cancelled?(): boolean;
 }
 
-export interface ExportResult { blob: Blob; width: number; height: number }
+interface ExportResult { blob: Blob; width: number; height: number }
 
 /** What an export reads: the document, its cooked geometry, the raster path and the ground. */
-export interface ExportDeps {
+interface ExportDeps {
   doc: Doc;
   scene: Scene;
   renderer: Pick<RendererImpl, 'renderRegion' | 'purge' | 'ledger' | 'getCamera'>;

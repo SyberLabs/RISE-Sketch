@@ -25,7 +25,8 @@
  */
 import type { Calib, Doc, StrokeRecipe } from '../core/types';
 import { S } from '../core/types';
-import { base64ToBytes, bytesToBase64, decodeF32, encodeF32, sceneHash, serializeDoc } from '../doc/serialize';
+import { sceneHash, serializeDoc } from '../doc/serialize';
+import { base64ToBytes, bytesToBase64, decodeF32, encodeF32 } from '../doc/codec';
 
 /** Where remix links point: the shipped app, whatever page made the link. */
 export const REMIX_BASE = 'https://sketch.syberlabs.io/';
@@ -92,7 +93,7 @@ export function quantize(r: StrokeRecipe, g: Grid = TIERS[0]): StrokeRecipe | nu
 }
 
 /** Whether a rounded recipe still looks like the original (app/remix.ts cooks both and compares). */
-export type LooksSame = (original: StrokeRecipe, rounded: StrokeRecipe) => boolean;
+type LooksSame = (original: StrokeRecipe, rounded: StrokeRecipe) => boolean;
 
 /**
  * What a remix carries of one recipe: the coarsest rounding that still looks the same, else the
@@ -292,9 +293,10 @@ export async function decodeRemix(payload: string): Promise<string> {
   const nul = raw.indexOf(0, 1);
   const blobs: Uint8Array[] = [];
   const v = new DataView(raw.buffer);
-  for (let o = nul + 1, len = 0; o < raw.length; o += 4 + len) {
-    len = v.getUint32(o, true);
+  for (let o = nul + 1; o < raw.length;) {
+    const len = v.getUint32(o, true);
     blobs.push(raw.subarray(o + 4, o + 4 + len));
+    o += 4 + len;
   }
   const body = new TextDecoder('utf-8', { fatal: true }).decode(raw.subarray(1, nul));
   return body.replace(INDEX_RE, (_, key: string, i: string) => {

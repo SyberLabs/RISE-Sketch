@@ -178,9 +178,7 @@ the daily counts (see Privacy) and runs for `/e` alone. Served over http(s), the
 
 - `docs/DESIGN.md` — the product and technical specification.
 - `docs/BUILD.md` — module ownership and the contracts between modules.
-- `lab/forms/` — the forms lab, where new Forms are prototyped against the real pipeline
-  (see `lab/forms/README.md`).
-- `procedural-ink.html` — the original single-file demo Rise grew from.
+- `docs/forms/briefs/` — the design briefs the newer Forms were built from.
 
 ## Personal account backups
 

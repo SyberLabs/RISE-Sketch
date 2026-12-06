@@ -23,7 +23,7 @@ export const LEDGER_CAPS: Record<DeviceClass, number> = { phone: 160 * MB, table
  */
 export function deviceClass(): DeviceClass {
   if (typeof window === 'undefined' || typeof navigator === 'undefined') return 'desktop';
-  let coarse = false;
+  let coarse: boolean;
   try { coarse = !!window.matchMedia && window.matchMedia('(pointer: coarse)').matches; } catch { coarse = false; }
   const touch = (navigator.maxTouchPoints || 0) > 1;
   const sw = window.screen ? window.screen.width : window.innerWidth;
@@ -34,7 +34,7 @@ export function deviceClass(): DeviceClass {
   return 'desktop';
 }
 
-export interface CanvasLedger {
+interface CanvasLedger {
   alloc(w: number, h: number, tag: string): HTMLCanvasElement | null;  // evicts via onPressure and retries once
   resize(c: HTMLCanvasElement, w: number, h: number): boolean;
   free(c: HTMLCanvasElement): void;                                    // sets width = height = 0

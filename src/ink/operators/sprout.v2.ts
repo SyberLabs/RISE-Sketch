@@ -56,7 +56,7 @@ import { RADIAL_ID } from './line.v1';
 
 const DEG = PI / 180;
 /** Template ids. */
-export const FERN = 0, CORAL = 1, BUSH = 2;
+const FERN = 0, CORAL = 1, BUSH = 2;
 /** Segments per branch and child specs per template: [node, turn multiple] pairs. */
 const SEGS = [3, 2, 2];
 const KIDS: readonly (readonly number[])[] = [
@@ -279,7 +279,7 @@ function crotch(g: UnitGeom, b: number, P: Parent, R: Parent, z: number): void {
     near(P, x, y);
     clearOf(k, m);
     q[i] = CL[0]; q[i + 1] = CL[1]; q[i + 2] = nId; q[i + 3] = nC;
-    let clear = allow1(CL[0], CL[1], wMax * nC) >= wn;
+    const clear = allow1(CL[0], CL[1], wMax * nC) >= wn;
     let best = Infinity;
     q[i + 4] = Infinity; q[i + 5] = 0;
     for (let j = 0; j < nA; j++) {

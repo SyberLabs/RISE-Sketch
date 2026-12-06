@@ -110,7 +110,7 @@ export function grainDataUrl(g: Ground): string {
 }
 
 /** CSS background declarations for a ground (layers top → bottom: grain, vignette, gradient). */
-export function groundStyle(g: Ground, dpr = 1): { backgroundColor: string; backgroundImage: string; backgroundSize: string; backgroundBlendMode: string; backgroundRepeat: string; backgroundPosition: string } {
+function groundStyle(g: Ground, dpr = 1): { backgroundColor: string; backgroundImage: string; backgroundSize: string; backgroundBlendMode: string; backgroundRepeat: string; backgroundPosition: string } {
   const s = SPECS[g];
   const url = grainDataUrl(g);
   const grainPx = GRAIN / Math.max(1, dpr);

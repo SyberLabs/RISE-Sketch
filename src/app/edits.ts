@@ -15,7 +15,7 @@ import type { Command, StrokeId, StrokeRecipe } from '../core/types';
 import type { Runtime } from './runtime';
 
 /** What an applied history step did, for announcements. */
-export interface StepInfo { added: number; removed: number; replaced: number; peel: boolean }
+interface StepInfo { added: number; removed: number; replaced: number; peel: boolean }
 
 function collectRemoved(rt: Runtime, c: Command, out: Map<StrokeId, StrokeRecipe>): void {
   switch (c.k) {

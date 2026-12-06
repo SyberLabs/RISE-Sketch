@@ -5,8 +5,8 @@
 This is the build spec for Rise (`rise-sketch`). It replaces the v1 draft and settles the three critiques of it (clutter, feasibility, delight). Section 13 logs every critique point with its verdict and a one-line reason. Where this document and the draft disagree, this document wins.
 
 **Status (2026-10-05).** P0 is built (§11 lists what is not), plus six Forms beyond the original plan.
-- **Forms:** eleven in the app. Line, Echo, Sprout and Drift as specified; Craze, Plume, Caustic, Burin, Plait and Orbit promoted from the forms lab (`lab/forms`) with unchanged geometry (§2.3.10–§2.3.15); Ripple v2 promoted from lab prototype v107 (§2.3.7). New Sprout and Drift strokes cook with v2 operators (§2.3.5, §2.3.6); old documents keep v1.
-- **Tests:** `npx vitest run` passes 1186 tests in 76 files under `tests/` (the forms lab has its own suite, §7.6).
+- **Forms:** eleven in the app. Line, Echo, Sprout and Drift as specified; Craze, Plume, Caustic, Burin, Plait and Orbit promoted from the forms lab (removed in the 2026-12 simplify pass; see SIMPLIFY.md) with unchanged geometry (§2.3.10–§2.3.15); Ripple v2 promoted from lab prototype v107 (§2.3.7). New Sprout and Drift strokes cook with v2 operators (§2.3.5, §2.3.6); old documents keep v1.
+- **Tests:** `npx vitest run` passes 1186 tests in 76 files under `tests/`.
 - **e2e:** `scripts/e2e.mjs` has 28 scenarios (27 on the debug build, plus `prod-file`), §7.6.
 - **Share timelapse:** every drawing can leave the app as a short MP4 of its ink growing (§8).
 - **Remix links:** a drawing travels in a link's `#r=` fragment and opens, replaying, as a new document that looks the same (§8, §13 #15).
@@ -264,7 +264,7 @@ Rise is a drawing instrument in which every mark is alive.
 | 0 | **Orbit** | new (forms lab) | Orbits it | 0–4 (**2**) | Loops → five-lobed frill → scalloped lace → swell | Local (54 sp) | 220 per orbit; 24k per stroke, causal | P0 (added) |
 | — | **Ripple** | new | Grows from it | 0–6 (**2**) | More contour rings | Local (52 sp) | 16k | shipped (v2) |
 
-The six lab Forms were designed and judged in `lab/forms` (briefs in `lab/forms/briefs/`), then promoted unchanged into `src/ink/operators/<name>.v1.ts`. Where a brief and the operator disagree, the operator's header comment records the decision and the operator wins. Ripple has no key and no operator yet: its recipes cook as Line.
+The six lab Forms were designed and judged in the forms lab, since removed (briefs in `docs/forms/briefs/`), then promoted unchanged into `src/ink/operators/<name>.v1.ts`. Where a brief and the operator disagree, the operator's header comment records the decision and the operator wins. Ripple has no key and no operator yet: its recipes cook as Line.
 
 **Base depth** is tool state, kept per Form and persisted.
 - **Bending it:** drag the Form chip vertically: `Δbase = −Δy/40` levels, in quarter-level steps, clamped to [0, dMax]. With a selection, the drag applies to the selection instead (§3.4).
@@ -446,7 +446,7 @@ The demo's three rule strings are kept verbatim as **branch templates**. Depth n
 
 #### 2.3.7 Ripple: interference contours
 
-*Shipped as Ripple v2, promoted from lab prototype v107. The brief `lab/forms/briefs/ripple.md` and the header of `src/ink/operators/ripple.v2.ts` are authoritative; Ripple v1 never had an operator, so v1 recipes keep cooking as Line.*
+*Shipped as Ripple v2, promoted from lab prototype v107. The brief `docs/forms/briefs/ripple.md` and the header of `src/ink/operators/ripple.v2.ts` are authoritative; Ripple v1 never had an operator, so v1 recipes keep cooking as Line.*
 
 Contour rings run parallel to the stroke on both sides, ever wider apart outward, and wrap open ends in round caps. Each ring breathes along the arc in a slow sine whose phase lags ring by ring, so neighbouring rings, and the rings of neighbouring strokes, beat into moiré. On Night it is an interference glow; on Paper, survey-map contours.
 
@@ -1359,7 +1359,7 @@ src/
     noise.ts                  2D gradient noise with analytic derivatives, curl, tables
     color.ts                  INKS, ramps, assignVariant, lineage test, resolveInk -> InkTable (presentation)
     operators/types.ts        FormOps (trunk, chain of growth units, radial seed), Sink, UnitGeom, shared helpers
-    operators/registry.ts     FORMS metadata, CURRENT_V, operatorFor(FormId, v), registerOperator (forms lab, tests)
+    operators/registry.ts     FORMS metadata, CURRENT_V, operatorFor(FormId, v)
     operators/line.v1.ts  echo.v1.ts  sprout.v1.ts  sprout.v2.ts  drift.v1.ts
     operators/craze.v1.ts  plume.v1.ts  caustic.v1.ts  burin.v1.ts  plait.v1.ts  orbit.v1.ts  ripple.v2.ts   (ripple v1: cooks as Line)
     cook.ts                   createIncrementalCook(); cook(r) = place(createIncrementalCook(draftOf(r)).finish(r), r.xf); cookPreview, spineOf
@@ -1421,7 +1421,7 @@ src/
 worker/  index.ts: the Worker for `/e` only, daily counts in D1 (§8 Privacy)
 tests/   (see 7.6)
 scripts/ harness.mjs  e2e.mjs  bench-zoom.mjs (§9)  shrink.ts (build plugin, §9)  og-image.mjs (link preview + icons)
-lab/forms/  the forms lab: prototype Forms, harness, gallery, briefs (not shipped)
+docs/forms/briefs/  the design briefs of the lab Forms
 README.md   the user-facing guide
 ```
 
@@ -1745,7 +1745,6 @@ app/* may import everything; ui imports only app/store, app/types and render/gly
 9. **Operators are frozen by version.** To change a look, ship `line.v2.ts`. Never edit v1. Moving old strokes to a new look is an explicit restyle.
    - `CURRENT_V` in `ink/operators/registry.ts` names the version new strokes are drawn with, and `operatorFor(form, v)` cooks every recipe with the version stored in `recipe.form.v`.
    - Shipped: Sprout v2 (§2.3.5) and Drift v2 (§2.3.6).
-   - `registerOperator(form, v)` lets the forms lab and tests cook prototypes through the real pipeline at versions ≥ 100, which no shipped recipe uses.
 10. **Timestamps** are sanitised to be strictly increasing (`+0.25` ms minimum step). Predicted samples are never stored.
 11. **Precision:** samples are Float32 offsets from a Float64 origin. Files store base64 little-endian Float32, which round-trips exactly.
 12. **Device-adaptive cost changes presentation only:** reveal timing, tile level, prefetch, preview cadence. It never changes geometry.

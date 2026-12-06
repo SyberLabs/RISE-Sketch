@@ -72,7 +72,7 @@ export function copySample(a: InputSample, b: InputSample): void {
 export function tiltToAltAz(tiltX: number, tiltY: number, out: { alt: number; az: number }): void {
   const ax = Math.abs(tiltX), ay = Math.abs(tiltY);
   const tx = tiltX * DEG, ty = tiltY * DEG;
-  let az = 0;
+  let az: number;
   if (tiltX === 0) az = tiltY > 0 ? HALF_PI : tiltY < 0 ? 3 * HALF_PI : 0;
   else if (tiltY === 0) az = tiltX < 0 ? Math.PI : 0;
   else if (ax === 90 || ay === 90) az = 0;

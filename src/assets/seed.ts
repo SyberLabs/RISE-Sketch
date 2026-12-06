@@ -12,7 +12,7 @@ import { dsin, dcos } from '../core/det';
 import { S, PL } from '../core/types';
 import type { Device, FormStyle, StrokeStyle } from '../core/types';
 
-export interface SeedStroke {
+interface SeedStroke {
   device: Device;
   stroke: StrokeStyle;
   form: FormStyle;

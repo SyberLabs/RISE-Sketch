@@ -36,7 +36,7 @@ export interface Jobs {
 }
 
 /** Optional error sink; without one, a throwing job is removed and the error is rethrown from `run`. */
-export type JobErrorFn = (err: unknown, key: string | null) => void;
+type JobErrorFn = (err: unknown, key: string | null) => void;
 
 interface Job {
   prio: number;

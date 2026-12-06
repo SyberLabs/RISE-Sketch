@@ -104,7 +104,7 @@ async function open(opts = {}) {
   }
   if (!opts.firstRun) {
     // dismiss the first-run seed by touching nothing: mark first run done through prefs
-    await page.evaluate(() => { try { localStorage.setItem('rise:firstRunDone', 'true'); } catch {} });
+    await page.evaluate(() => { try { localStorage.setItem('rise:firstRunDone', 'true'); } catch { /* storage may be blocked */ } });
     await page.reload({ waitUntil: 'load' });
     await page.waitForFunction(() => window.__rise && window.__rise.version, { timeout: 15000 });
   }
@@ -154,7 +154,7 @@ async function scenario(name, fn, opts) {
     const why = env && env.gone.length ? ` [${env.gone.join('; ')}]` : '';
     results.push({ name, ok: false, ms: Date.now() - t0, err: String(e && e.stack || e) + why });
     console.log(`  FAIL ${name}: ${e && e.message}${why}`);
-    if (env) { try { await shot(env.page, `FAIL-${name}`); } catch {} }
+    if (env) { try { await shot(env.page, `FAIL-${name}`); } catch { /* best-effort failure screenshot */ } }
   } finally {
     if (env) await env.browser.close();
   }
@@ -766,7 +766,7 @@ await scenario('touch-pinch', async ({ page, cdp }) => {
   assert(await count(page) === n0, 'pinch drew nothing');
 }, { touch: true });
 
-await scenario('phone-layout', async ({ page, cdp }) => {
+await scenario('phone-layout', async ({ page }) => {
   const c = await controls(page);
   assert(c.count === 4, `phone empty canvas 4 controls (got ${c.count}: ${c.labels})`);
   await shot(page, 'phone');

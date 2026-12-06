@@ -32,9 +32,9 @@ export const TARGET_MS = 18000;
 /** Pauses between strokes are shortened to this (ms). */
 export const GAP_CAP_MS = 250;
 /** The seed starts after this much idle time on first run (ms). */
-export const SEED_DELAY_MS = 600;
+const SEED_DELAY_MS = 600;
 /** The seed dissolves over this long at the first touch (ms). */
-export const SEED_DISSOLVE_MS = 200;
+const SEED_DISSOLVE_MS = 200;
 
 /** Drawing time of a recipe on its own clock (ms since pen-down of its last sample or pool edit). */
 export function strokeDuration(r: StrokeRecipe): number {
@@ -45,7 +45,7 @@ export function strokeDuration(r: StrokeRecipe): number {
 }
 
 /** Replay speed for a timeline of `t` ms (gap-capped drawing time): k = max(1.5, t / 18 s). */
-export const replaySpeed = (t: number): number => Math.max(MIN_SPEED, t / TARGET_MS);
+const replaySpeed = (t: number): number => Math.max(MIN_SPEED, t / TARGET_MS);
 
 /**
  * The replay timeline (pure): per-stroke start offsets on the scaled clock, total and speed.

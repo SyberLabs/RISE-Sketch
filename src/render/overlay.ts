@@ -35,7 +35,7 @@ import type { AABB, Camera, Cooked, Ground, InputSample, StrokeId, Vec2 } from '
 import { GROUND_TOKENS } from '../ink/color';
 import { easeOutCubic } from '../core/num';
 import { tracePoly, type TraceOpts } from './tessellate';
-import { RectList } from './live';
+import { RectList } from './live/polys';
 import type { NibCursor, OverlayHost, OverlayInternal } from './types';
 
 type Ctx2D = CanvasRenderingContext2D;
@@ -53,7 +53,7 @@ const TRACE_BUDGET = 400_000;
 const TAU = 6.283185307179586;
 
 /** Copy of a predicted path after the caps: interleaved CSS px. */
-export interface CappedPath { n: number; xy: Float64Array }
+interface CappedPath { n: number; xy: Float64Array }
 
 /**
  * Cap a predicted tail: every real (non-predicted) sample is kept; predicted samples follow

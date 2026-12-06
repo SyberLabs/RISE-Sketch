@@ -41,7 +41,7 @@ import { count } from './counters';
 import { showStoredSnapshot } from './docs';
 import type { Runtime } from './runtime';
 
-export interface BootOptions { stage: HTMLElement; chrome: HTMLElement }
+interface BootOptions { stage: HTMLElement; chrome: HTMLElement }
 
 /** The running app (debug hooks and the composition root hold it). */
 export interface App {

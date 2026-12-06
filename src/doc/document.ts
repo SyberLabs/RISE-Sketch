@@ -35,13 +35,13 @@ export function newMeta(now: number, docSeed: number, id: string): DocMeta {
 }
 
 /** Optional construction parameters (an injectable clock for ids and `updated`). */
-export interface DocOptions {
+interface DocOptions {
   /** Wall clock in ms (default Date.now). Feeds stroke ids and `meta.updated` only. */
   now?: () => number;
 }
 
 /** Doc plus a few read-only extras used by persistence and tests. */
-export interface DocInternal extends Doc {
+interface DocInternal extends Doc {
   /** Number of change listeners (tests / leak checks). */
   readonly listeners: number;
 }
@@ -72,31 +72,11 @@ const sameCamera = (a: Camera, b: Camera): boolean => a.cx === b.cx && a.cy === 
 function shapeCheck(c: Command, depth: number): void {
   if (depth > 64) throw new RangeError('command: batch nesting too deep');
   switch (c.k) {
-    case 'add': {
-      const seen = new Set<string>();
-      for (const r of c.recipes) {
-        if (!r || typeof r.id !== 'string' || r.id.length === 0) throw new TypeError('add: recipe without an id');
-        if (!(r.samples instanceof Float32Array)) throw new TypeError(`add: recipe ${r.id} has no samples`);
-        if (seen.has(r.id)) throw new RangeError(`add: duplicate id ${r.id}`);
-        seen.add(r.id);
-      }
-      return;
-    }
+    case 'add': checkAdd(c.recipes); return;
     case 'remove':
       for (const id of c.ids) if (typeof id !== 'string') throw new TypeError('remove: ids must be strings');
       return;
-    case 'replace': {
-      if (c.before.length !== c.after.length) throw new RangeError('replace: before/after length mismatch');
-      const seen = new Set<string>();
-      for (let i = 0; i < c.before.length; i++) {
-        const b = c.before[i], a = c.after[i];
-        if (!b || !a || b.id !== a.id) throw new RangeError(`replace: entry ${i} pairs different ids`);
-        if (!(a.samples instanceof Float32Array)) throw new TypeError(`replace: recipe ${a.id} has no samples`);
-        if (seen.has(b.id)) throw new RangeError(`replace: duplicate id ${b.id}`);
-        seen.add(b.id);
-      }
-      return;
-    }
+    case 'replace': checkReplace(c.before, c.after); return;
     case 'meta':
       if (c.patch.title !== undefined && typeof c.patch.title !== 'string') throw new TypeError('meta: title must be a string');
       return;
@@ -105,6 +85,32 @@ function shapeCheck(c: Command, depth: number): void {
       return;
     default:
       throw new TypeError(`command: unknown kind ${(c as { k: unknown }).k}`);
+  }
+}
+
+/** Throws on a repeated id (ids are added to `seen`). */
+function claimId(seen: Set<string>, id: string, what: string): void {
+  if (seen.has(id)) throw new RangeError(`${what}: duplicate id ${id}`);
+  seen.add(id);
+}
+
+function checkAdd(recipes: readonly StrokeRecipe[]): void {
+  const seen = new Set<string>();
+  for (const r of recipes) {
+    if (!r || typeof r.id !== 'string' || r.id.length === 0) throw new TypeError('add: recipe without an id');
+    if (!(r.samples instanceof Float32Array)) throw new TypeError(`add: recipe ${r.id} has no samples`);
+    claimId(seen, r.id, 'add');
+  }
+}
+
+function checkReplace(before: readonly StrokeRecipe[], after: readonly StrokeRecipe[]): void {
+  if (before.length !== after.length) throw new RangeError('replace: before/after length mismatch');
+  const seen = new Set<string>();
+  for (let i = 0; i < before.length; i++) {
+    const b = before[i], a = after[i];
+    if (!b || !a || b.id !== a.id) throw new RangeError(`replace: entry ${i} pairs different ids`);
+    if (!(a.samples instanceof Float32Array)) throw new TypeError(`replace: recipe ${a.id} has no samples`);
+    claimId(seen, b.id, 'replace');
   }
 }
 
@@ -344,12 +350,6 @@ export function createDoc(meta: DocMeta, strokes?: readonly StrokeRecipe[], opts
     },
   };
   return doc;
-}
-
-/** Structural snapshot of a document for equality checks (tests, debugging). Counters excluded. */
-export function docState(d: Doc): { title: string; ids: StrokeId[]; recipes: readonly StrokeRecipe[] } {
-  const recipes = d.ordered();
-  return { title: d.meta.title, ids: recipes.map(r => r.id), recipes };
 }
 
 /** Deep copy of plain metadata (counters and camera are fresh objects). */

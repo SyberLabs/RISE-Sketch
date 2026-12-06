@@ -5,16 +5,16 @@
  * Conventions: L in [0,1], C >= 0 (practical max ~0.37), h in degrees.
  */
 
-export type LCh = readonly [L: number, C: number, h: number];
-export type RGB = [number, number, number];
-export type Gamut = 'srgb' | 'p3';
+type LCh = readonly [L: number, C: number, h: number];
+type RGB = [number, number, number];
+type Gamut = 'srgb' | 'p3';
 
 // ---- transfer functions
-export const srgbToLinear = (c: number): number => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
-export const linearToSrgb = (c: number): number => (c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055);
+const srgbToLinear = (c: number): number => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+const linearToSrgb = (c: number): number => (c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055);
 
 // ---- OKLab <-> linear sRGB
-export function oklabToLinearSrgb(L: number, a: number, b: number, out: RGB = [0, 0, 0]): RGB {
+function oklabToLinearSrgb(L: number, a: number, b: number, out: RGB = [0, 0, 0]): RGB {
   const l_ = L + 0.3963377774 * a + 0.2158037573 * b;
   const m_ = L - 0.1055613458 * a - 0.0638541728 * b;
   const s_ = L - 0.0894841775 * a - 1.2914855480 * b;
@@ -24,7 +24,7 @@ export function oklabToLinearSrgb(L: number, a: number, b: number, out: RGB = [0
   out[2] = -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s;
   return out;
 }
-export function linearSrgbToOklab(r: number, g: number, b: number): [number, number, number] {
+function linearSrgbToOklab(r: number, g: number, b: number): [number, number, number] {
   const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
   const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
   const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
@@ -46,10 +46,10 @@ function linSrgbToLinP3(c: RGB): RGB {
 }
 
 const DEG = Math.PI / 180;
-export function lchToLab(c: LCh): [number, number, number] {
+function lchToLab(c: LCh): [number, number, number] {
   return [c[0], c[1] * Math.cos(c[2] * DEG), c[1] * Math.sin(c[2] * DEG)];
 }
-export function labToLch(L: number, a: number, b: number): LCh {
+function labToLch(L: number, a: number, b: number): LCh {
   const C = Math.hypot(a, b);
   let h = Math.atan2(b, a) / DEG;
   if (h < 0) h += 360;
@@ -85,18 +85,6 @@ export function lchToRgb255(c: LCh): RGB {
   const m = gamutMap(c, 'srgb');
   const lin = lchToLinear(m, 'srgb');
   return [to255(lin[0]), to255(lin[1]), to255(lin[2])];
-}
-
-/** CSS colour string; `p3` emits color(display-p3 ...). Alpha optional. */
-export function lchToCss(c: LCh, gamut: Gamut = 'srgb', alpha = 1): string {
-  if (gamut === 'p3') {
-    const m = gamutMap(c, 'p3');
-    const lin = lchToLinear(m, 'p3');
-    const f = (x: number) => Math.min(1, Math.max(0, linearToSrgb(x))).toFixed(4);
-    return `color(display-p3 ${f(lin[0])} ${f(lin[1])} ${f(lin[2])}${alpha < 1 ? ` / ${alpha.toFixed(3)}` : ''})`;
-  }
-  const [r, g, b] = lchToRgb255(c);
-  return alpha < 1 ? `rgba(${r},${g},${b},${alpha.toFixed(3)})` : `rgb(${r},${g},${b})`;
 }
 
 export function lchToHex(c: LCh): string {

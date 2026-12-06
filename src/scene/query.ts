@@ -25,7 +25,7 @@ export const nominalWidth = (r: StrokeRecipe): number => {
 };
 
 /** Read-only centreline view. Point i is (xs[xo + i·stride], ys[yo + i·stride]) relative to (ox, oy). */
-export interface Track {
+interface Track {
   n: number;
   xs: ArrayLike<number>; ys: ArrayLike<number>;
   xo: number; yo: number; stride: number;

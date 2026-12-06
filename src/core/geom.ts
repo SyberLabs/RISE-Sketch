@@ -4,9 +4,9 @@
  */
 import type { AABB } from './types';
 
-export type XY = ArrayLike<number>;
+type XY = ArrayLike<number>;
 
-export const dist = (ax: number, ay: number, bx: number, by: number): number => {
+const dist = (ax: number, ay: number, bx: number, by: number): number => {
   const dx = bx - ax, dy = by - ay;
   return Math.sqrt(dx * dx + dy * dy);
 };
@@ -133,20 +133,11 @@ export function bbox(p: XY, pad = 0, out?: AABB): AABB {
 }
 
 // ---- AABB helpers
-export const emptyBox = (): AABB => ({ x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity });
-export const isEmptyBox = (b: AABB): boolean => !(b.x1 >= b.x0 && b.y1 >= b.y0);
-export function growBox(b: AABB, x: number, y: number, r = 0): void {
+const emptyBox = (): AABB => ({ x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity });
+function growBox(b: AABB, x: number, y: number, r = 0): void {
   if (x - r < b.x0) b.x0 = x - r; if (x + r > b.x1) b.x1 = x + r;
   if (y - r < b.y0) b.y0 = y - r; if (y + r > b.y1) b.y1 = y + r;
 }
-export const unionBox = (a: AABB, b: AABB): AABB =>
-  ({ x0: Math.min(a.x0, b.x0), y0: Math.min(a.y0, b.y0), x1: Math.max(a.x1, b.x1), y1: Math.max(a.y1, b.y1) });
-export const boxesOverlap = (a: AABB, b: AABB): boolean => a.x0 <= b.x1 && a.x1 >= b.x0 && a.y0 <= b.y1 && a.y1 >= b.y0;
-export const boxContains = (b: AABB, x: number, y: number): boolean => x >= b.x0 && x <= b.x1 && y >= b.y0 && y <= b.y1;
-export const padBox = (b: AABB, r: number): AABB => ({ x0: b.x0 - r, y0: b.y0 - r, x1: b.x1 + r, y1: b.y1 + r });
-export const translateBox = (b: AABB, dx: number, dy: number): AABB => ({ x0: b.x0 + dx, y0: b.y0 + dy, x1: b.x1 + dx, y1: b.y1 + dy });
-export const boxW = (b: AABB): number => b.x1 - b.x0;
-export const boxH = (b: AABB): number => b.y1 - b.y0;
 
 /** Transform an AABB by an affine matrix [a b c d e f]; returns the bounding box of the 4 corners. */
 export function transformBox(b: AABB, m: ArrayLike<number>): AABB {

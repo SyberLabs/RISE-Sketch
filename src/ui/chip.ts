@@ -141,8 +141,8 @@ export function chipBends(which: ChipKind, s: Pick<AppState, 'tool'>): boolean {
 
 // ============================================================================ press binding
 
-export type DragPhase = 'start' | 'move' | 'end' | 'cancel';
-export interface PressHandlers {
+type DragPhase = 'start' | 'move' | 'end' | 'cancel';
+interface PressHandlers {
   /** Plain tap, or keyboard activation (Enter / Space). */
   tap?(): void;
   /** 500 ms still hold. The tap that would follow is suppressed. */

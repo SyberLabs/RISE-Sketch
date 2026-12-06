@@ -92,7 +92,7 @@ const TRUNK_HALF = WIN;
 const KAPPA_MIN = 0.12;
 
 /** Steps drawn at depth d for a filament of n_max steps (fractional). */
-export function drawnSteps(nmax: number, d: number): number {
+function drawnSteps(nmax: number, d: number): number {
   const D = clamp(d, 0, 6);
   const nd = (nmax * (18 * Math.min(D, 1) + 26.4 * Math.max(0, D - 1))) / NMAX;
   return nd < nmax ? nd : nmax;

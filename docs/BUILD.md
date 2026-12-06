@@ -4,6 +4,10 @@ This document turns `docs/DESIGN.md` (the product + technical spec) into paralle
 Each module group has one owner agent. Read DESIGN.md for *behaviour*; read this file for
 *who owns what* and *the exact exported API other modules will call*.
 
+> Historical plan for the first build waves. The `sandbox/` pages and `docs/contract-requests/`
+> it mentions were removed in the 2026-12 simplify pass (see `SIMPLIFY.md`); the code in `src/`
+> is authoritative where this file and the code disagree.
+
 ## 0. Global rules (every agent)
 
 1. **Ownership.** Write only the files listed under your group (plus your tests and sandbox

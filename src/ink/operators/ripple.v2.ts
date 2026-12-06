@@ -1,5 +1,5 @@
 /**
- * Ripple v2: interference moiré contours (promoted from the forms lab, v107; brief: lab/forms/briefs/ripple.md).
+ * Ripple v2: interference moiré contours (promoted from the forms lab, v107; brief: docs/forms/briefs/ripple.md).
  * Ripple v1 never shipped an operator: v1 recipes keep cooking as Line.
  *
  * The stroke is a ridge on a survey map, or a line dropped into still water: contour rings run
@@ -109,7 +109,7 @@ export const baseOffset = (wsp: number): number => 1.2 * wsp + 3;
 /** Modulation wavelength (sp) of a nib size. */
 const lambdaOf = (S: number): number => 32 + 2.5 * S;
 /** Ring alpha before f_k. */
-export function ringAlpha(k: number, p: number, c: number): number {
+function ringAlpha(k: number, p: number, c: number): number {
   let a = ALPHA * ((k & 1) ? 1 : EVEN) * (0.6 + 0.5 * p) * glow(c);
   for (let i = 1; i < k; i++) a *= FADE;
   return a < 1 ? a : 1;

@@ -28,86 +28,82 @@ export interface KeyLike {
 }
 
 // Shared immutable results: mapping a key allocates nothing.
+const act = <T extends KeyAction>(a: T): Readonly<T> => Object.freeze(a);
 const A = {
-  form: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(index => Object.freeze({ k: 'form', index }) as KeyAction),
-  nibNext: Object.freeze({ k: 'nib', dir: 1 }) as KeyAction,
-  nibPrev: Object.freeze({ k: 'nib', dir: -1 }) as KeyAction,
-  inkNext: Object.freeze({ k: 'ink', dir: 1 }) as KeyAction,
-  inkPrev: Object.freeze({ k: 'ink', dir: -1 }) as KeyAction,
-  ground: Object.freeze({ k: 'ground' }) as KeyAction,
-  erase: Object.freeze({ k: 'erase' }) as KeyAction,
-  smaller: Object.freeze({ k: 'size', factor: 0.8 }) as KeyAction,
-  larger: Object.freeze({ k: 'size', factor: 1.25 }) as KeyAction,
-  shallower: Object.freeze({ k: 'depth', delta: -0.5 }) as KeyAction,
-  deeper: Object.freeze({ k: 'depth', delta: 0.5 }) as KeyAction,
-  reseed: Object.freeze({ k: 'reseed' }) as KeyAction,
-  symmetry: Object.freeze({ k: 'symmetry', step: false }) as KeyAction,
-  folds: Object.freeze({ k: 'symmetry', step: true }) as KeyAction,
-  undo: Object.freeze({ k: 'undo' }) as KeyAction,
-  redo: Object.freeze({ k: 'redo' }) as KeyAction,
-  selectAll: Object.freeze({ k: 'selectAll' }) as KeyAction,
-  del: Object.freeze({ k: 'delete' }) as KeyAction,
-  escape: Object.freeze({ k: 'escape' }) as KeyAction,
-  fit: Object.freeze({ k: 'fit' }) as KeyAction,
-  resetView: Object.freeze({ k: 'resetView' }) as KeyAction,
-  replay: Object.freeze({ k: 'replay' }) as KeyAction,
-  timelapse: Object.freeze({ k: 'timelapse' }) as KeyAction,
-  help: Object.freeze({ k: 'help' }) as KeyAction,
-  save: Object.freeze({ k: 'save' }) as KeyAction,
-  open: Object.freeze({ k: 'open' }) as KeyAction,
-  exportPng: Object.freeze({ k: 'export' }) as KeyAction,
+  form: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(index => act({ k: 'form', index })),
+  nibNext: act({ k: 'nib', dir: 1 }),
+  nibPrev: act({ k: 'nib', dir: -1 }),
+  inkNext: act({ k: 'ink', dir: 1 }),
+  inkPrev: act({ k: 'ink', dir: -1 }),
+  smaller: act({ k: 'size', factor: 0.8 }),
+  larger: act({ k: 'size', factor: 1.25 }),
+  shallower: act({ k: 'depth', delta: -0.5 }),
+  deeper: act({ k: 'depth', delta: 0.5 }),
+  symmetry: act({ k: 'symmetry', step: false }),
+  folds: act({ k: 'symmetry', step: true }),
+  undo: act({ k: 'undo' }),
+  redo: act({ k: 'redo' }),
+  del: act({ k: 'delete' }),
+  help: act({ k: 'help' }),
 };
+/** The actions that carry nothing but their kind. */
+type BareKind = Exclude<KeyAction['k'], 'form' | 'nib' | 'ink' | 'size' | 'depth' | 'symmetry'>;
+const simple = (k: BareKind): KeyAction => act({ k });
+
+/** What a key does without Shift and with Shift (null: nothing). */
+type Pair = readonly [plain: KeyAction | null, shifted: KeyAction | null];
+type KeyTable = Readonly<Partial<Record<string, Pair>>>;
+/** A key Shift cannot change. */
+const same = (a: KeyAction): Pair => [a, a];
+/** A key that does nothing with Shift. */
+const only = (a: KeyAction): Pair => [a, null];
+
+/** Single keys (no Ctrl, ⌘ or Alt). Digit1–Digit0 pick the first ten Forms. */
+const PLAIN: KeyTable = {
+  Digit1: [A.form[0], simple('fit')],
+  Digit2: only(A.form[1]), Digit3: only(A.form[2]), Digit4: only(A.form[3]), Digit5: only(A.form[4]),
+  Digit6: only(A.form[5]), Digit7: only(A.form[6]), Digit8: only(A.form[7]), Digit9: only(A.form[8]),
+  Digit0: [A.form[9], simple('resetView')],
+  KeyB: [A.nibNext, A.nibPrev],
+  KeyC: [A.inkNext, A.inkPrev],
+  KeyG: only(simple('ground')),
+  KeyE: only(simple('erase')),
+  KeyR: only(simple('reseed')),
+  KeyP: [simple('replay'), simple('timelapse')],
+  KeyM: [A.symmetry, A.folds],
+  BracketLeft: same(A.smaller), BracketRight: same(A.larger),
+  Minus: same(A.shallower), NumpadSubtract: same(A.shallower),
+  Equal: same(A.deeper), NumpadAdd: same(A.deeper),
+  Delete: same(A.del), Backspace: same(A.del),
+  Escape: same(simple('escape')),
+  F1: same(A.help),
+};
+
+/** Mod chords (no Alt). */
+const MOD: KeyTable = {
+  KeyZ: [A.undo, A.redo],
+  KeyA: only(simple('selectAll')),
+  KeyS: only(simple('save')),
+  KeyO: only(simple('open')),
+  KeyE: only(simple('export')),
+};
+
+const pick = (table: KeyTable, e: KeyLike): KeyAction | null => table[e.code]?.[e.shiftKey ? 1 : 0] ?? null;
+
+/** `?` opens help, also with AltGr (Ctrl+Alt), but not with ⌘ or Ctrl alone. */
+const isHelpKey = (e: KeyLike): boolean => e.key === '?' && !e.metaKey && !(e.ctrlKey && !e.altKey);
+
+/** Ctrl+Y redoes on every platform (on macOS Ctrl is not Mod). */
+const isCtrlY = (e: KeyLike): boolean => e.code === 'KeyY' && e.ctrlKey && !e.altKey && !e.shiftKey;
 
 /** Map a keydown to an action, or null when Rise does not handle it. */
 export function keyAction(e: KeyLike, isMac: boolean): KeyAction | null {
+  if (isHelpKey(e)) return A.help;
+  if (isCtrlY(e)) return A.redo;
   const mod = isMac ? e.metaKey : e.ctrlKey;
-
-  if (e.key === '?' && !e.metaKey && !(e.ctrlKey && !e.altKey)) return A.help;
-
-  if (mod) {
-    if (e.altKey) return null;
-    switch (e.code) {
-      case 'KeyZ': return e.shiftKey ? A.redo : A.undo;
-      case 'KeyY': return !e.shiftKey && e.ctrlKey ? A.redo : null;
-      case 'KeyA': return e.shiftKey ? null : A.selectAll;
-      case 'KeyS': return e.shiftKey ? null : A.save;
-      case 'KeyO': return e.shiftKey ? null : A.open;
-      case 'KeyE': return e.shiftKey ? null : A.exportPng;
-      default: return null;
-    }
-  }
-  // Ctrl+Y redoes on every platform (on macOS Ctrl is not Mod).
-  if (e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && e.code === 'KeyY') return A.redo;
+  if (mod) return e.altKey ? null : pick(MOD, e);
   if (e.ctrlKey || e.metaKey || e.altKey) return null;
-
-  const s = e.shiftKey;
-  switch (e.code) {
-    case 'Digit1': return s ? A.fit : A.form[0];
-    case 'Digit2': return s ? null : A.form[1];
-    case 'Digit3': return s ? null : A.form[2];
-    case 'Digit4': return s ? null : A.form[3];
-    case 'Digit5': return s ? null : A.form[4];
-    case 'Digit6': return s ? null : A.form[5];
-    case 'Digit7': return s ? null : A.form[6];
-    case 'Digit8': return s ? null : A.form[7];
-    case 'Digit9': return s ? null : A.form[8];
-    case 'Digit0': return s ? A.resetView : A.form[9];
-    case 'KeyB': return s ? A.nibPrev : A.nibNext;
-    case 'KeyC': return s ? A.inkPrev : A.inkNext;
-    case 'KeyG': return s ? null : A.ground;
-    case 'KeyE': return s ? null : A.erase;
-    case 'KeyR': return s ? null : A.reseed;
-    case 'KeyP': return s ? A.timelapse : A.replay;
-    case 'KeyM': return s ? A.folds : A.symmetry;
-    case 'BracketLeft': return A.smaller;
-    case 'BracketRight': return A.larger;
-    case 'Minus': case 'NumpadSubtract': return A.shallower;
-    case 'Equal': case 'NumpadAdd': return A.deeper;
-    case 'Delete': case 'Backspace': return A.del;
-    case 'Escape': return A.escape;
-    case 'F1': return A.help;
-    default: return null;
-  }
+  return pick(PLAIN, e);
 }
 
 /** Whether an action may auto-repeat while its key is held (steps and undo do; toggles and commands do not). */

@@ -43,11 +43,11 @@ export const COOKED_CAP_BYTES: Readonly<Record<'phone' | 'tablet' | 'desktop', n
 };
 
 /** Default minimum effective alpha for hit tests (DESIGN §3.4). */
-export const HIT_MIN_ALPHA = 0.3;
+const HIT_MIN_ALPHA = 0.3;
 /** Lineage (DESIGN §2.4.2): proximity floor, recency window and recency radius. */
-export const LINEAGE_NEAR_SP = 6;
-export const LINEAGE_RECENT_MS = 3000;
-export const LINEAGE_RECENT_SP = 48;
+const LINEAGE_NEAR_SP = 6;
+const LINEAGE_RECENT_MS = 3000;
+const LINEAGE_RECENT_SP = 48;
 /**
  * Clock-skew tolerance for recency: a lift time up to this far in the future still
  * counts (covers a draft that stamps `created` at lift instead of pen-down), while a
@@ -73,7 +73,7 @@ export interface SceneDeps {
 }
 
 /** A hit with the poly it landed on (Alt-click sampling). */
-export interface ScenePick { id: StrokeId; poly: number }
+interface ScenePick { id: StrokeId; poly: number }
 
 /** The scene plus the extras integration and tests use. */
 export interface SceneImpl extends Scene {

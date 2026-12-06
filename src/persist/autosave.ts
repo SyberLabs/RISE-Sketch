@@ -31,7 +31,7 @@ import { cloneMeta } from '../doc/document';
 import type { DocStore, StoreBatch } from './idb';
 import { prefs } from './prefs';
 
-export interface Autosave {
+interface Autosave {
   /** Track a document: subscribes to doc changes, batches writes every 250 ms, flushes on hide/pagehide. */
   attach(doc: Doc, options?: { persistMeta?: boolean }): void;
   /** Start writing everything pending now; resolves when all writes so far have settled (check `ok`). */
@@ -43,7 +43,7 @@ export interface Autosave {
 }
 
 /** Produces a viewport snapshot (e.g. `renderer.snapshot(maxEdge)` plus the camera). */
-export type SnapshotSource = () => Promise<{ blob: Blob; cam: Camera } | null>;
+type SnapshotSource = () => Promise<{ blob: Blob; cam: Camera } | null>;
 
 /** Autosave plus snapshot wiring and debug state. */
 export interface AutosaveInternal extends Autosave {
@@ -57,7 +57,7 @@ export interface AutosaveInternal extends Autosave {
   readonly doc: Doc | null;
 }
 
-export interface AutosaveOptions {
+interface AutosaveOptions {
   batchMs?: number;          // 250
   retryMs?: number;          // 5000
   snapshotIdleMs?: number;   // 2000
@@ -387,7 +387,7 @@ function whenIdle(fn: () => void): void {
  * Downscale a snapshot to a Recent thumbnail whose long edge is `px` CSS px
  * (WebP when the browser encodes it, else PNG). Null when decoding is unavailable.
  */
-export async function thumbFromSnapshot(blob: Blob, px = 96): Promise<Blob | null> {
+async function thumbFromSnapshot(blob: Blob, px = 96): Promise<Blob | null> {
   if (typeof createImageBitmap !== 'function') return null;
   let bmp: ImageBitmap;
   try {

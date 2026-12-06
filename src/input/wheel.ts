@@ -27,7 +27,7 @@ export const WHEEL_GAP_MS = 400;
 /** Zoom per mouse notch. */
 export const NOTCH_ZOOM = 1.15;
 /** Trackpad pinch zoom: ×exp(−Δy·0.012). */
-export const PINCH_K = 0.012;
+const PINCH_K = 0.012;
 /** CSS px per wheel "line" (deltaMode 1), matching Chromium's scroll step. */
 export const LINE_PX = 40;
 

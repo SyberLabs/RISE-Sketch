@@ -29,7 +29,7 @@ import { count } from './counters';
 import { VERSION } from './version';
 
 /** Recent lists at most this many documents (DESIGN §4). */
-export const RECENT_MAX = 12;
+const RECENT_MAX = 12;
 
 export class Library {
   private readonly thumbs = new Map<string, string>();
@@ -55,7 +55,7 @@ export class Library {
 
   /** Menu → Open… / Mod+O. Must be called from a user gesture (the picker needs one). */
   async openPicker(): Promise<void> {
-    let f: File | null = null;
+    let f: File | null;
     try { f = await pickFile('.rise,.png,application/json,text/plain,image/png'); } catch { f = null; }
     if (f) await this.openFile(f);
   }

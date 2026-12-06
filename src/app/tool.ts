@@ -4,7 +4,7 @@
  *
  * First-run defaults (DESIGN §1.4): Night, Brush, Moss, Sprout at base 2.
  */
-import type { ColorStyle, FormId, InkId, LCh, NibId, ToolState } from '../core/types';
+import type { ColorStyle, FormId, InkId, LCh, NibId, SymmetryTool, ToolState } from '../core/types';
 import { INK_ORDER, P0_FORMS, P0_NIBS } from '../core/types';
 import { NIBS } from '../ink/nibs';
 import { FORMS } from '../ink/operators/registry';
@@ -43,57 +43,61 @@ export function clampBase(form: FormId, b: number): number {
   return q < 0 ? 0 : q > max ? max : q;
 }
 
+const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null;
+/** `v` when it is one of `list`, else null. */
+const oneOf = <T>(list: readonly T[], v: unknown): T | null => list.find(x => x === v) ?? null;
 const isLch = (v: unknown): v is LCh =>
   Array.isArray(v) && v.length === 3 && v.every(x => typeof x === 'number' && Number.isFinite(x));
-const isCustom = (v: unknown): v is NonNullable<ColorStyle['lch']> =>
-  !!v && typeof v === 'object' && isLch((v as { night?: unknown }).night) && isLch((v as { paper?: unknown }).paper);
+type Custom = NonNullable<ColorStyle['lch']>;
+const isCustom = (v: unknown): v is Custom => isRecord(v) && isLch(v.night) && isLch(v.paper);
+const ANY_INK: readonly InkId[] = [...INK_ORDER, 'custom'];
+
+/** A custom ink needs its LCh pair; a palette ink carries none or a valid one (undefined: invalid). */
+function lchOf(ink: InkId, v: unknown): Custom | null | undefined {
+  if (v === null || v === undefined) return ink === 'custom' ? undefined : null;
+  return isCustom(v) ? v : undefined;
+}
 
 function validColor(v: unknown): ColorStyle | null {
-  if (!v || typeof v !== 'object') return null;
-  const c = v as Partial<ColorStyle>;
-  const ink = c.ink;
-  if (typeof ink !== 'string' || !(INK_ORDER as readonly string[]).concat('custom').includes(ink)) return null;
-  const lch = c.lch === null || c.lch === undefined ? null : isCustom(c.lch) ? c.lch : undefined;
-  if (lch === undefined || (ink === 'custom' && !lch)) return null;
-  return { ink: ink as InkId, k: Number(c.k) || 0, dh: Number(c.dh) || 0, dL: Number(c.dL) || 0, lch };
+  if (!isRecord(v)) return null;
+  const ink = oneOf(ANY_INK, v.ink);
+  if (ink === null) return null;
+  const lch = lchOf(ink, v.lch);
+  if (lch === undefined) return null;
+  return { ink, k: Number(v.k) || 0, dh: Number(v.dh) || 0, dL: Number(v.dL) || 0, lch };
+}
+
+/** Copy the finite numbers of `src` into `dst` (its own keys only), clamped. */
+function readNumbers<K extends string>(dst: Record<K, number>, src: unknown, clamp: (k: K, v: number) => number): void {
+  if (!isRecord(src)) return;
+  for (const k in dst) {
+    const n = Number(src[k]);
+    if (Number.isFinite(n)) dst[k] = clamp(k, n);
+  }
+}
+
+function readSymmetry(v: unknown, fallback: SymmetryTool): SymmetryTool {
+  if (!isRecord(v)) return fallback;
+  const cx = Number(v.cx), cy = Number(v.cy);
+  const ok = Number.isFinite(cx) && Number.isFinite(cy);
+  return { on: v.on === true && ok, folds: clampFolds(v.folds), cx: ok ? cx : 0, cy: ok ? cy : 0 };
 }
 
 /** The persisted tool state (validated field by field; anything odd falls back to the default). */
 export function loadTool(): ToolState {
   const t = defaultTool();
-  const v = prefs.get<Record<string, unknown> | null>(TOOL_KEY, null);
-  if (!v || typeof v !== 'object') return t;
-  const nib = v.nib as NibId;
-  if ((P0_NIBS as readonly string[]).includes(nib)) t.nib = nib;
-  const last = v.lastNib as NibId;
-  t.lastNib = (P0_NIBS as readonly string[]).includes(last) ? last : t.nib;
-  const sizes = v.sizes as Record<string, unknown> | undefined;
-  if (sizes && typeof sizes === 'object') {
-    for (const k of Object.keys(t.sizes) as NibId[]) {
-      const s = Number(sizes[k]);
-      if (Number.isFinite(s)) t.sizes[k] = clampSize(k, s);
-    }
-  }
-  const custom = isCustom(v.custom) ? v.custom : null;
-  const ink = v.ink as InkId;
-  if ((INK_ORDER as readonly string[]).includes(ink)) t.ink = ink;
-  else if (ink === 'custom' && custom) { t.ink = 'custom'; t.custom = custom; }
-  if (Array.isArray(v.recents)) t.recents = v.recents.map(validColor).filter((c): c is ColorStyle => !!c).slice(0, 2);
-  const form = v.form as FormId;
-  if ((P0_FORMS as readonly string[]).includes(form)) t.form = form;
-  const base = v.base as Record<string, unknown> | undefined;
-  if (base && typeof base === 'object') {
-    for (const k of Object.keys(t.base) as FormId[]) {
-      const b = Number(base[k]);
-      if (Number.isFinite(b)) t.base[k] = clampBase(k, b);
-    }
-  }
-  const sym = v.sym as Record<string, unknown> | undefined;
-  if (sym && typeof sym === 'object') {
-    const cx = Number(sym.cx), cy = Number(sym.cy);
-    const ok = Number.isFinite(cx) && Number.isFinite(cy);
-    t.sym = { on: sym.on === true && ok, folds: clampFolds(sym.folds), cx: ok ? cx : 0, cy: ok ? cy : 0 };
-  }
+  const v = prefs.get<unknown>(TOOL_KEY, null);
+  if (!isRecord(v)) return t;
+  t.nib = oneOf(P0_NIBS, v.nib) ?? t.nib;
+  t.lastNib = oneOf(P0_NIBS, v.lastNib) ?? t.nib;
+  readNumbers(t.sizes, v.sizes, clampSize);
+  const ink = oneOf(INK_ORDER, v.ink);
+  if (ink) t.ink = ink;
+  else if (v.ink === 'custom' && isCustom(v.custom)) { t.ink = 'custom'; t.custom = v.custom; }
+  if (Array.isArray(v.recents)) t.recents = v.recents.map(validColor).filter(c => c !== null).slice(0, 2);
+  t.form = oneOf(P0_FORMS, v.form) ?? t.form;
+  readNumbers(t.base, v.base, clampBase);
+  t.sym = readSymmetry(v.sym, t.sym);
   return t;
 }
 

@@ -101,22 +101,22 @@ export interface InkSpine extends Spine { z: number }
 /** Station spacing (sp). */
 export const STATION = 2.4;
 /** Knot spacing on the filtered polyline (sp). */
-export const KNOT = 2.4;
+const KNOT = 2.4;
 /** Knots of lookahead before a knot's corner decision is final. */
-export const KNOT_AHEAD = 4;
+const KNOT_AHEAD = 4;
 /** Corner: turn above 55° … */
-export const CORNER_TURN = (55 * PI) / 180;
+const CORNER_TURN = (55 * PI) / 180;
 /** … measured between points ±4 sp of arc either side … */
-export const CORNER_ARM = 4;
+const CORNER_ARM = 4;
 /** … while the hand moves slower than 0.25·vMed. */
-export const CORNER_SPEED = 0.25;
+const CORNER_SPEED = 0.25;
 const CORNER_NMS = 2;          // knots either side a corner must out-turn
 const SNAP_HALF = 1.2;         // search ± this arc of F for the true vertex
 const SNAP_ARM = 2;            // arm length (sp) of the vertex turning test
 const SNAP_MAX = 48;           // F vertices examined at most
 const END_MERGE = 0.6;         // a grid station this close to the end is replaced by it
 /** Frames within this arc (sp) of a moved station or of the seam are recomputed by the weld. */
-export const SEAM_ZONE = 2 * FRAME_HALF;
+const SEAM_ZONE = 2 * FRAME_HALF;
 const FIX_END = 1, FIX_CORNER = 2;
 
 /** snapshot() layout (Float32Array). */
@@ -704,7 +704,7 @@ const tS = new Float64Array(2), tE = new Float64Array(2);
  * within SEAM_ZONE of the moved stations and of the start. Returns the first moved
  * station (n when nothing moved).
  */
-export function weldSpine(sp: Spine, z: number): number {
+function weldSpine(sp: Spine, z: number): number {
   const n = sp.n, last = n - 1;
   if (n < 3) return n;
   const X = sp.x, Y = sp.y, Sa = sp.s;

@@ -18,7 +18,7 @@ export function toastDuration(e: Pick<ToastEvent, 'ms' | 'progress'>): number | 
   return e.ms !== undefined && Number.isFinite(e.ms) && e.ms > 0 ? e.ms : TOAST_MS;
 }
 
-export interface Toaster {
+interface Toaster {
   readonly el: HTMLElement;
   show(e: ToastEvent): void;
   close(id: string): void;

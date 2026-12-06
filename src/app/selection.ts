@@ -29,9 +29,9 @@ import { clampBase, clampSize, sameCustom } from './tool';
 /** Hit tolerance around a tap or click (sp). */
 export const HIT_SP = 8;
 /** Selections up to this size preview chip drags live (DESIGN §3.4). */
-export const PREVIEW_MAX = 12;
+const PREVIEW_MAX = 12;
 /** Preview cadence (ms), stretched when a preview cook costs more than a third of it. */
-export const PREVIEW_MS = 33;
+const PREVIEW_MS = 33;
 
 /** What a restyle does to one recipe (pure; one entry per stroke). */
 export type Restyle =
@@ -107,7 +107,7 @@ function rectOf(view: View, b: AABB): { x: number; y: number; w: number; h: numb
   return { x: Math.min(x0, x1), y: Math.min(y0, y1), w: Math.abs(x1 - x0), h: Math.abs(y1 - y0) };
 }
 
-export interface SelectionEvents {
+interface SelectionEvents {
   /** The selected set changed (ids in z-order; empty = deselected). */
   changed(ids: readonly StrokeId[]): void;
   /** The tool should mirror the selection's style (null restores the tool saved at selection). */

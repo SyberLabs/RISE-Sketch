@@ -11,7 +11,7 @@ import type { FormOps } from '../src/ink/operators/types';
 
 export { Hand, scribble, mulberry32 };
 
-export interface FormOpts {
+interface FormOpts {
   /** Operator version (default 1: the frozen v1 fixtures). */
   v?: number;
   form: FormId; base?: number; nib?: NibId; size?: number; device?: Device; z?: number;
@@ -189,7 +189,7 @@ export function inkBoxContains(c: Cooked, origin: readonly [number, number]): bo
 // ================================================================ per-Form drivers (ported from the forms lab harness)
 
 /** Options of a test stroke for a Form's operator (the lab harness's stroke options). */
-export interface OpsStrokeOpts {
+interface OpsStrokeOpts {
   base?: number; nib?: NibId; size?: number; device?: Device; z?: number;
   closed?: boolean; radial?: boolean; pools?: number[]; seed?: number; noP?: boolean;
   origin?: readonly [number, number];
@@ -199,7 +199,7 @@ export interface OpsStrokeOpts {
  * A committed recipe over a Hand gesture, drawn with a shipped Form's operator (its id and
  * version). Defaults match the forms lab: base = the operator's baseDefault, seed 11.
  */
-export function opsRecipe(ops: FormOps, h: Hand, o: OpsStrokeOpts = {}): StrokeRecipe {
+function opsRecipe(ops: FormOps, h: Hand, o: OpsStrokeOpts = {}): StrokeRecipe {
   const rows = h.rows(o.z ?? 1, !!o.noP);
   const base = o.base ?? ops.baseDefault;
   const r0 = formRecipe(rows, {
@@ -215,7 +215,7 @@ export function opsCook(ops: FormOps, h: Hand, o: OpsStrokeOpts = {}): { r: Stro
   return { r, c: cook(r) };
 }
 
-export interface OpsLiveStage { r: StrokeRecipe; c: Cooked; ghost: Cooked | null; fraction: number }
+interface OpsLiveStage { r: StrokeRecipe; c: Cooked; ghost: Cooked | null; fraction: number }
 
 /** Live views of a stroke at several fractions of its rows (optionally a pool near the tip at the last one). */
 export function opsLive(ops: FormOps, h: Hand, fractions: number[], o: OpsStrokeOpts & { poolAtTip?: number } = {}): OpsLiveStage[] {

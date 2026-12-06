@@ -10,7 +10,7 @@ export interface DrawingPayload { schema: 'sketch.account-document.v1'; document
 export class AccountError extends Error { constructor(message: string, public readonly status = 0) { super(message); } }
 const record = (value: unknown): value is Record<string, unknown> => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 
-export async function accountRequest(path: string, body?: unknown, fetcher: typeof fetch = fetch, expectedUserId?: string): Promise<Record<string, unknown>> {
+async function accountRequest(path: string, body?: unknown, fetcher: typeof fetch = fetch, expectedUserId?: string): Promise<Record<string, unknown>> {
   let response: Response;
   try { response = await fetcher(`${ACCOUNT_ORIGIN}/admin/api/v1/${path}`, {
     credentials: 'include', cache: 'no-store',
@@ -55,11 +55,11 @@ export function parseDrawingPayload(payload: unknown): ReturnType<typeof parseDo
   try { return parseDoc(JSON.stringify(payload.document)); }
   catch { throw new AccountError('This drawing failed validation. Your browser drawing is unchanged.'); }
 }
-export function saveDrawing(name: string, payload: DrawingPayload, requestId: string, expectedUserId: string, fetcher?: typeof fetch) {
+export function saveDrawing(name: string, payload: DrawingPayload, requestId: string, expectedUserId: string, fetcher?: typeof fetch): Promise<Record<string, unknown>> {
   if (new TextEncoder().encode(JSON.stringify(payload)).length > 1024 * 1024) throw new AccountError('This drawing is too large for an account backup. Download it instead.', 413);
   return accountRequest('saves', { app: 'sketch', name, payload, requestId }, fetcher, expectedUserId);
 }
-export async function loadDrawing(id: string, expectedUserId: string, fetcher?: typeof fetch) {
+export async function loadDrawing(id: string, expectedUserId: string, fetcher?: typeof fetch): Promise<ReturnType<typeof parseDoc>> {
   const { save } = await accountRequest(`saves/${encodeURIComponent(id)}`, undefined, fetcher, expectedUserId);
   if (!record(save) || save.app !== 'sketch' || save.id !== id) throw new AccountError('This backup is not the requested Sketch drawing.');
   return parseDrawingPayload(save.payload);

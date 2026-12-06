@@ -1,5 +1,5 @@
 /**
- * Plait v1: a woven cord along the line (promoted from the forms lab, v105; brief: lab/forms/briefs/plait.md).
+ * Plait v1: a woven cord along the line (promoted from the forms lab, v105; brief: docs/forms/briefs/plait.md).
  *
  * The stroke becomes a cord. As it rises the gen-0 trunk thins to a core strand and strands
  * twine around it in the 120° rhythm of a three-strand plait, passing OVER and UNDER with the
@@ -97,7 +97,7 @@ export const strandSine = (m: number, phi: number): number => dsin(phi + (m * TA
 export const underA = (m: number): number => (m + 2) % 3;
 
 /** Braid period at arc s (sp). */
-export function periodOf(cx: FormCx, s: number): number {
+function periodOf(cx: FormCx, s: number): number {
   const sp = cx.sp, at = cx.at;
   return periodFor(at.mean(sp.w, s, WIN) * cx.z, at.mean(sp.vn, s, WIN), at.at(sp.c, s));
 }

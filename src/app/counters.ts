@@ -11,7 +11,7 @@ const NAMED = [
   'visit', 'visit_remix', 'stroke_first', 'timelapse_done', 'timelapse_shared', 'timelapse_saved',
   'remix_copied', 'remix_too_big', 'install', 'symmetry_on',
 ] as const;
-export type CountEvent = typeof NAMED[number] | `form_${FormId}`;
+type CountEvent = typeof NAMED[number] | `form_${FormId}`;
 /** Every event the client sends and the Worker accepts. */
 export const EVENTS: ReadonlySet<string> = new Set<string>([...NAMED, ...P0_FORMS.map(f => `form_${f}`)]);
 

@@ -58,9 +58,9 @@ const cssWeight = new Float64Array(36 * 30);
 /** Max and arc-weighted mean width (doc) of poly i into maxW[i], meanW[i]. */
 function widthStats(c: Cooked, i: number): void {
   const p = c.pts, st = c.start[i], n = c.count[i];
-  let mx = 0, sw = 0, sl = 0;
+  let sw = 0, sl = 0;
   let px = p[4 * st], py = p[4 * st + 1], pw = p[4 * st + 2];
-  mx = pw;
+  let mx = pw;
   for (let j = 1; j < n; j++) {
     const b = 4 * (st + j);
     const x = p[b], y = p[b + 1], w = p[b + 2];

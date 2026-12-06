@@ -11,7 +11,7 @@ import { isPng, projectOf } from './pngproject';
 const BAD_NAME = /[\\/:*?"<>|\u0000-\u001f\u007f]+/g;
 
 /** A safe file name: invalid characters replaced, trimmed, never empty, at most 120 chars before the extension. */
-export function safeFilename(name: string, ext = ''): string {
+function safeFilename(name: string, ext = ''): string {
   let base = String(name).replace(BAD_NAME, '-').replace(/\s+/g, ' ').trim().replace(/^\.+/, '');
   if (ext && base.toLowerCase().endsWith(ext.toLowerCase())) base = base.slice(0, base.length - ext.length).trim();
   if (!base) base = 'untitled';
@@ -86,13 +86,6 @@ export async function readFileText(f: File): Promise<string | null> {
 }
 
 const stripBom = (s: string): string => (s.charCodeAt(0) === 0xfeff ? s.slice(1) : s);
-
-/** Gzip text (the P1 compressed `.rise`); null when CompressionStream is unavailable. */
-export async function gzipText(text: string, type = 'application/octet-stream'): Promise<Blob | null> {
-  if (typeof CompressionStream === 'undefined') return null;
-  const stream = new Blob([text]).stream().pipeThrough(new CompressionStream('gzip'));
-  return new Blob([await new Response(stream).arrayBuffer()], { type });
-}
 
 const hasFiles = (e: DragEvent): boolean => !!e.dataTransfer && Array.from(e.dataTransfer.types).includes('Files');
 

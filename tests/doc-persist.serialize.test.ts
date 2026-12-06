@@ -4,7 +4,8 @@ import { join } from 'node:path';
 import type { DocMeta, StrokeRecipe } from '../src/core/types';
 import { freezeRecipe, patchRecipe } from '../src/doc/commands';
 import { createDoc, newMeta } from '../src/doc/document';
-import { base64ToBytes, bytesToBase64, decodeF32, encodeF32, FORMAT_VERSION, parseDoc, RiseFormatError, sampleTimeFault, sceneHash, serializeDoc } from '../src/doc/serialize';
+import { FORMAT_VERSION, parseDoc, sampleTimeFault, sceneHash, serializeDoc } from '../src/doc/serialize';
+import { base64ToBytes, bytesToBase64, decodeF32, encodeF32, RiseFormatError } from '../src/doc/codec';
 import { symmetryXf } from '../src/ink/symmetry';
 import { CALIB, makeSamples, randomRecipe, recipeDiff, sameBits, seeded } from './doc-persist.helpers';
 

@@ -13,9 +13,9 @@
  * ≤ 12 strokes); otherwise it bends the tool.
  */
 import type { Camera, ColorStyle, Device, DocChange, FormId, Ground, InputSample, NibId, StrokeRecipe, SymmetryTool, ToolState } from '../core/types';
-import { P0_FORMS } from '../core/types';
+import { P0_FORMS, assertNever } from '../core/types';
 import type { InputSink, KeyAction } from '../input/types';
-import type { HintId, Intent } from './types';
+import type { AppState, HintId, Intent } from './types';
 import type { NibCursor } from '../render/types';
 import { bendColor, customFromLch, lchAt, swatchCss } from '../ink/color';
 import { chiselAngle, nibWidth } from '../ink/nibs';
@@ -48,6 +48,11 @@ type Bend =
 
 /** The export progress toast appears once an export takes longer than this (ms). */
 const EXPORT_TOAST_MS = 300;
+
+/** Intents ignored while a stroke, a draft or an export is in progress. */
+const BLOCKED_WHILE_BUSY: ReadonlySet<Intent['k']> = new Set<Intent['k']>([
+  'delete', 'select', 'selectAll', 'fit', 'resetView', 'viewChip', 'new', 'open', 'openPicker', 'openRecent', 'replay',
+]);
 /** The share sheet's title (DESIGN §8 Share timelapse); its link is the remix link, else the app (REMIX_BASE). */
 const SHARE_TITLE = 'Made in RISE Sketch';
 /** A finished timelapse waits this long on its Share toast (ms). */
@@ -221,41 +226,8 @@ export class Controller implements InputSink {
 
   key(a: KeyAction): void {
     if (this.player.playing) { this.player.stop(); return; }
-    const t = this.rt.store.get().tool;
-    switch (a.k) {
-      case 'form': if (a.index >= 0 && a.index < P0_FORMS.length) this.dispatch({ k: 'pickForm', form: P0_FORMS[a.index] }); break;
-      case 'nib': this.dispatch({ k: 'pickNib', nib: cycleNib(t.nib, a.dir) }); break;
-      case 'ink': this.dispatch({ k: 'pickInk', ink: cycleInk(t.ink, a.dir) }); break;
-      case 'ground': this.dispatch({ k: 'ground', g: this.rt.store.get().ground === 'night' ? 'paper' : 'night' }); break;
-      case 'erase': this.dispatch(t.mode === 'erase' ? { k: 'exitErase' } : { k: 'pickErase' }); break;
-      case 'size': this.dispatch({ k: 'bendSize', factor: a.factor, done: true }); break;
-      case 'depth': this.dispatch({ k: 'bendDepth', delta: a.delta, done: true }); break;
-      case 'reseed': this.dispatch({ k: 'reseed' }); break;
-      case 'symmetry':
-        this.dispatch(a.step ? { k: 'symmetry', folds: stepFolds(t.sym.folds, 1) } : { k: 'symmetry', on: !t.sym.on });
-        break;
-      case 'undo': this.dispatch({ k: 'undo' }); break;
-      case 'redo': this.dispatch({ k: 'redo' }); break;
-      case 'selectAll': this.dispatch({ k: 'selectAll' }); break;
-      case 'delete': this.dispatch({ k: 'delete' }); break;
-      case 'escape': {
-        const s = this.rt.store.get();
-        if (s.sheet) this.dispatch({ k: 'openSheet', sheet: null });
-        else if (s.exporting) this.dispatch({ k: 'cancelExport' });
-        else if (s.recording) this.dispatch({ k: 'cancelTimelapse' });
-        else if (s.tool.mode === 'erase') this.dispatch({ k: 'exitErase' });
-        else if (s.selection.length) this.dispatch({ k: 'deselect' });
-        break;
-      }
-      case 'fit': this.dispatch({ k: 'fit' }); break;
-      case 'resetView': this.dispatch({ k: 'resetView' }); break;
-      case 'replay': this.dispatch({ k: 'replay' }); break;
-      case 'timelapse': this.dispatch({ k: 'timelapse' }); break;
-      case 'help': this.dispatch({ k: 'openSheet', sheet: 'help' }); break;
-      case 'save': this.dispatch({ k: 'save' }); break;
-      case 'open': this.dispatch({ k: 'openPicker' }); break;
-      case 'export': this.dispatch({ k: 'exportPng' }); break;
-    }
+    const i = keyIntent(a, this.rt.store.get());
+    if (i) this.dispatch(i);
   }
 
   contact(active: boolean): void {
@@ -267,6 +239,7 @@ export class Controller implements InputSink {
   // ================================================================ intents
 
   dispatch(i: Intent): void {
+    if (BLOCKED_WHILE_BUSY.has(i.k) && this.busy) return;
     const rt = this.rt, st = rt.store.get(), t = st.tool, sel = this.selection.active;
     switch (i.k) {
       case 'pickNib':
@@ -279,20 +252,7 @@ export class Controller implements InputSink {
         if (sel) this.restyle({ kind: 'ink', ink: i.ink, custom: null });
         else this.setTool({ ink: i.ink });
         break;
-      case 'pickCustom': {
-        const c = i.color;
-        const custom = c.ink === 'custom' ? c.lch : null;
-        if (sel) {
-          // recent slot 1 holds the selection's own colour: picking it samples it into the tool (DESIGN §3.4 Sample)
-          const own = this.selection.color();
-          if (own && own.ink === c.ink && (c.ink !== 'custom' || sameCustom(own.lch, custom))) {
-            this.adoptColor(c);
-            rt.store.emit({ k: 'announce', text: 'Colour sampled' });
-          } else this.restyle({ kind: 'ink', ink: c.ink, custom });
-        } else if (c.ink === 'custom' && custom) this.setTool({ ink: 'custom', custom });
-        else this.setTool({ ink: c.ink });
-        break;
-      }
+      case 'pickCustom': this.pickCustom(i.color); break;
       case 'pickForm':
         this.hints.formPicked();
         if (sel) this.restyle(this.selection.allForm(i.form) ? { kind: 'reseed' } : { kind: 'form', form: i.form });
@@ -302,17 +262,17 @@ export class Controller implements InputSink {
       case 'bendDepth': this.bendDepth(i.delta, i.done); break;
       case 'bendColor': this.bendColor(i.dh, i.dL, i.done); break;
       case 'reseed': this.reseed(); break;
-      case 'delete': if (!this.busy) this.selection.delete(); break;
-      case 'select': if (!this.busy) this.selection.set(i.add ? [...st.selection, ...i.ids] : i.ids); break;
+      case 'delete': this.selection.delete(); break;
+      case 'select': this.selection.set(i.add ? [...st.selection, ...i.ids] : i.ids); break;
       case 'deselect': this.selection.clear(); break;
-      case 'selectAll': if (!this.busy) this.selection.selectAll(); break;
+      case 'selectAll': this.selection.selectAll(); break;
       case 'undo': this.undo(true); break;
       case 'redo': this.undo(false); break;
       case 'ground': this.setGround(i.g); break;
       case 'symmetry': this.setSymmetry(i.on, i.folds); break;
-      case 'fit': if (!this.busy) this.view.fit(); break;
-      case 'resetView': if (!this.busy) this.view.resetZoom(); break;
-      case 'viewChip': if (!this.busy) this.view.chip(); break;
+      case 'fit': this.view.fit(); break;
+      case 'resetView': this.view.resetZoom(); break;
+      case 'viewChip': this.view.chip(); break;
       case 'openSheet':
         rt.store.set({ sheet: i.sheet });
         if (i.sheet === 'menu') void this.library.refreshRecent();
@@ -323,10 +283,10 @@ export class Controller implements InputSink {
         rt.learner.reset();
         rt.store.emit({ k: 'announce', text: 'Calibration reset' });
         break;
-      case 'new': if (!this.busy) this.library.newDoc(); break;
-      case 'open': if (!this.busy) void this.library.openFile(i.file); break;
-      case 'openPicker': if (!this.busy) void this.library.openPicker(); break;
-      case 'openRecent': if (!this.busy) void this.library.openRecent(i.id); break;
+      case 'new': this.library.newDoc(); break;
+      case 'open': void this.library.openFile(i.file); break;
+      case 'openPicker': void this.library.openPicker(); break;
+      case 'openRecent': void this.library.openRecent(i.id); break;
       case 'deleteRecent': void this.library.deleteRecent(i.id); break;
       case 'save': this.library.save(); break;
       case 'copyRemix': this.hints.shared(); this.library.copyRemix(); break;
@@ -336,9 +296,25 @@ export class Controller implements InputSink {
       case 'cancelTimelapse': this.timelapseCancel = true; break;
       case 'shareTimelapse': void this.shareFile(); break;
       case 'saveTimelapse': this.saveFile(); break;
-      case 'replay': if (!this.busy && !st.replaying) void this.player.start(); break;
+      case 'replay': if (!st.replaying) void this.player.start(); break;
       case 'stopReplay': this.player.stop(); break;
+      default: assertNever(i);
     }
+  }
+
+  /** A recent colour from the Color sheet: restyles the selection, samples its own colour, or sets the tool. */
+  private pickCustom(c: Extract<Intent, { k: 'pickCustom' }>['color']): void {
+    const custom = c.ink === 'custom' ? c.lch : null;
+    if (!this.selection.active) {
+      this.setTool(c.ink === 'custom' && custom ? { ink: 'custom', custom } : { ink: c.ink });
+      return;
+    }
+    // recent slot 1 holds the selection's own colour: picking it samples it into the tool (DESIGN §3.4 Sample)
+    const own = this.selection.color();
+    if (own && own.ink === c.ink && (c.ink !== 'custom' || sameCustom(own.lch, custom))) {
+      this.adoptColor(c);
+      this.rt.store.emit({ k: 'announce', text: 'Colour sampled' });
+    } else this.restyle({ kind: 'ink', ink: c.ink, custom });
   }
 
   // ================================================================ tool
@@ -798,4 +774,37 @@ export class Controller implements InputSink {
     this.stageCursor = c;
     this.stage.style.cursor = c;
   }
+}
+
+/** The intent a key action stands for in the current state (null: nothing to do). */
+function keyIntent(a: KeyAction, s: AppState): Intent | null {
+  const t = s.tool;
+  switch (a.k) {
+    case 'form': return a.index >= 0 && a.index < P0_FORMS.length ? { k: 'pickForm', form: P0_FORMS[a.index] } : null;
+    case 'nib': return { k: 'pickNib', nib: cycleNib(t.nib, a.dir) };
+    case 'ink': return { k: 'pickInk', ink: cycleInk(t.ink, a.dir) };
+    case 'ground': return { k: 'ground', g: s.ground === 'night' ? 'paper' : 'night' };
+    case 'erase': return t.mode === 'erase' ? { k: 'exitErase' } : { k: 'pickErase' };
+    case 'size': return { k: 'bendSize', factor: a.factor, done: true };
+    case 'depth': return { k: 'bendDepth', delta: a.delta, done: true };
+    case 'symmetry': return a.step ? { k: 'symmetry', folds: stepFolds(t.sym.folds, 1) } : { k: 'symmetry', on: !t.sym.on };
+    case 'escape': return escapeIntent(s);
+    case 'help': return { k: 'openSheet', sheet: 'help' };
+    case 'open': return { k: 'openPicker' };
+    case 'export': return { k: 'exportPng' };
+    case 'reseed': case 'undo': case 'redo': case 'selectAll': case 'delete':
+    case 'fit': case 'resetView': case 'replay': case 'timelapse': case 'save':
+      return { k: a.k };
+    default: return assertNever(a);
+  }
+}
+
+/** Escape closes the innermost thing that is open, in this order. */
+function escapeIntent(s: AppState): Intent | null {
+  if (s.sheet) return { k: 'openSheet', sheet: null };
+  if (s.exporting) return { k: 'cancelExport' };
+  if (s.recording) return { k: 'cancelTimelapse' };
+  if (s.tool.mode === 'erase') return { k: 'exitErase' };
+  if (s.selection.length) return { k: 'deselect' };
+  return null;
 }

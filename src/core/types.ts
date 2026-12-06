@@ -174,7 +174,7 @@ export interface Cooked {
   gen: Uint8Array;              // 0 = seed/trunk
   tone: Uint8Array;
   alpha: Float32Array;          // NIGHT design alpha × hierarchy × glow(c). Paper per-generation scales and Echo Paper
-                                //   exposure are applied at raster (render/live.ts drawInk), times ink alphaMax.
+                                //   exposure are applied at raster (render/live/draw.ts drawInk), times ink alphaMax.
   born: Float32Array;           // spine arc (sp) each poly grows from
   unit: Uint32Array;            // growth unit (anchor / station / chunk index)
   box: Float32Array;            // 4 per poly: x0, y0, x1, y1 (doc rel. origin, includes w/2)
@@ -345,4 +345,9 @@ export interface ToolState {
   base: Record<FormId, number>;           // base depth per Form (quarter levels)
   mode: 'draw' | 'erase';
   sym: SymmetryTool;                      // symmetry drawing (Mirror / radial); never in history
+}
+
+/** Exhaustiveness check for a switch over a discriminated union: compile error when a variant is unhandled. */
+export function assertNever(x: never): never {
+  throw new Error('unhandled variant: ' + JSON.stringify(x));
 }

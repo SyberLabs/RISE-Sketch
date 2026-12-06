@@ -20,7 +20,7 @@ import type { ViewChip } from './viewchip';
 import type { SelectionBar } from './selectionbar';
 
 /** Interactive chrome controls counted by the budget (DESIGN §1.2). */
-export type ControlId = 'menu' | 'stroke' | 'color' | 'form' | 'undo' | 'redo' | 'view' | 'delete';
+type ControlId = 'menu' | 'stroke' | 'color' | 'form' | 'undo' | 'redo' | 'view' | 'delete';
 
 /** Max visible controls per state (DESIGN §1.2): empty 4, with ink 5, selection 6, absolute 7. */
 export const BUDGET = { empty: 4, ink: 5, selection: 6, max: 7 } as const;
@@ -64,7 +64,7 @@ export function layoutClass(w: number, h: number, coarse: boolean): Layout {
   return coarse ? 'tablet' : 'desktop';
 }
 
-export interface Dock {
+interface Dock {
   readonly chips: Readonly<Record<ChipKind, Chip>>;
   readonly menuBtn: HTMLButtonElement;
   /** Containers that fade with the chrome and go inert under a modal sheet. */
@@ -86,7 +86,7 @@ function roundButton(cls: string, name: Parameters<typeof icon>[0], label: strin
 }
 
 /** Set a control's shown state (fades in place; hidden controls leave the tab order and a11y tree). */
-export function setShown(el: HTMLElement, on: boolean): void {
+function setShown(el: HTMLElement, on: boolean): void {
   if (el.classList.contains('is-off') !== on) return;
   el.classList.toggle('is-off', !on);
 }
@@ -208,7 +208,7 @@ export const RETURN_MS = 700;
 export const MOUSE_NEAR = 80;
 export const PEN_NEAR = 96;
 
-export interface FaderDeps {
+interface FaderDeps {
   set(fn: () => void, ms: number): number;
   clear(id: number): void;
   /** Apply the hidden state to the DOM. Called only on changes. */
@@ -216,7 +216,7 @@ export interface FaderDeps {
   /** Is the pointer near the dock right now (mouse, or a hovering pen)? */
   nearDock(): boolean;
 }
-export interface Fader {
+interface Fader {
   /** A contact is on the canvas (AppState.chromeHidden). */
   contact(on: boolean): void;
   replay(on: boolean): void;

@@ -64,7 +64,7 @@ function grow64(a: Float64Array, need: number): Float64Array {
 
 const f32 = new Float32Array(1), i32 = new Int32Array(f32.buffer);
 /** Largest Float32 ≤ v (boxes are rounded outward so they always contain their points). */
-export function down32(v: number): number {
+function down32(v: number): number {
   f32[0] = v;
   if (f32[0] <= v) return f32[0];
   i32[0] += f32[0] > 0 ? -1 : f32[0] < 0 ? 1 : 0;
@@ -72,7 +72,7 @@ export function down32(v: number): number {
   return f32[0];
 }
 /** Smallest Float32 ≥ v. */
-export function up32(v: number): number {
+function up32(v: number): number {
   f32[0] = v;
   if (f32[0] >= v) return f32[0];
   i32[0] += f32[0] > 0 ? 1 : f32[0] < 0 ? -1 : 0;
@@ -391,7 +391,7 @@ export interface FormOps {
 // ============================================================================ helpers
 
 /** Pressure bucket of the tone index: min(5, floor(6p)). */
-export function pBucket(p: number): number {
+function pBucket(p: number): number {
   const b = Math.floor(p * 6);
   return b < 0 ? 0 : b > 5 ? 5 : b;
 }
@@ -448,10 +448,10 @@ export class TrunkPts {
 
 /** Stations [i0, i1] as trunk points: final width (× envelope × wMul), dry-split, chisel angle, tone. */
 export function stationTrunk(cx: FormCx, i0: number, i1: number, wMul: number, T: TrunkPts): void {
-  const sp = cx.sp, r = cx.r, nib = r.stroke.nib, dev = r.device, chisel = nib === 'chisel';
+  const sp = cx.sp, r = cx.r, nib = r.stroke.nib, chisel = nib === 'chisel';
   for (let i = i0; i <= i1; i++) {
     const s = sp.s[i], w = sp.w[i] * cx.trunkE(s) * wMul;
-    const ds = drySplit(nib, sp.vn[i], sp.p[i], dev);
+    const ds = drySplit(nib, sp.vn[i], sp.p[i]);
     const ang = chisel ? chiselAngle(sp.alt[i], sp.az[i]) - r.rot : 0;
     T.push(sp.x[i], sp.y[i], w, sp.nx[i], sp.ny[i], ds, ang, s, toneOf(sp.p[i], 0));
   }

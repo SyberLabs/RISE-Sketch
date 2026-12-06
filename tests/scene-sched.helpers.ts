@@ -8,13 +8,13 @@ import type {
   AABB, Calib, Command, Cooked, Doc, DocChange, DocMeta, InkId, Spine, StrokeId, StrokeRecipe,
 } from '../src/core/types';
 
-export const CALIB: Calib = { lo: 0.04, hi: 0.8, gamma: 1, flat: 1, vMed: 0.9, jitter: 0.3, fcMin: 2 };
+const CALIB: Calib = { lo: 0.04, hi: 0.8, gamma: 1, flat: 1, vMed: 0.9, jitter: 0.3, fcMin: 2 };
 
 /** Ids that sort by creation like the real ones: base36(ms) padded 9 + base36(counter) padded 4. */
-export const makeId = (n: number, ms = 1700000000000): StrokeId =>
+const makeId = (n: number, ms = 1700000000000): StrokeId =>
   ms.toString(36).padStart(9, '0') + n.toString(36).padStart(4, '0');
 
-export interface RecipeOpts {
+interface RecipeOpts {
   id?: StrokeId;
   n?: number;                 // counter for the id
   pts: ArrayLike<readonly [number, number]> | readonly (readonly [number, number])[]; // doc, relative to origin

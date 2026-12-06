@@ -11,7 +11,7 @@ import type { Calib, Device } from '../core/types';
 import { TAU } from '../core/det';
 
 /** Derivative cutoff, Hz. Decision: 5 Hz (not the paper's 1 Hz) so the cutoff tracks a hand that accelerates out of a stroke start within ~50 ms. */
-export const D_CUTOFF = 5;
+const D_CUTOFF = 5;
 /** β per device, per (sp/s). */
 export const BETA: Record<Device, number> = { pen: 0.020, mouse: 0.010, touch: 0.008 };
 const FC_FALLBACK: Record<Device, number> = { pen: 3.5, mouse: 2.0, touch: 1.5 };

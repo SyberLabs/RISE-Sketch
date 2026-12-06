@@ -41,16 +41,16 @@ describe('nibs', () => {
     expect(nibWidth('brush', 9, NaN, 1, 'pen')).toBeCloseTo(nibWidth('brush', 9, 0.6, 1, 'pen'), 12);
     expect(nibWidth('brush', 9, 0.5, NaN, 'pen')).toBeCloseTo(nibWidth('brush', 9, 0.5, 0, 'pen'), 12);
     for (const nib of ['pen', 'brush', 'chisel', 'charcoal'] as const) expect(Number.isFinite(nibWidth(nib, 5, NaN, NaN, 'touch'))).toBe(true);
-    expect(drySplit('brush', NaN, 0.2, 'pen')).toBe(0);
-    expect(drySplit('brush', 2, NaN, 'pen')).toBe(0);
+    expect(drySplit('brush', NaN, 0.2)).toBe(0);
+    expect(drySplit('brush', 2, NaN)).toBe(0);
   });
 
   it('dry split: brush only, fast and light', () => {
-    expect(drySplit('brush', 2, 0.2, 'pen')).toBe(1);
-    expect(drySplit('brush', 1, 0.2, 'pen')).toBe(0);
-    expect(drySplit('brush', 2, 0.7, 'pen')).toBe(0);
-    expect(drySplit('pen', 2, 0.2, 'pen')).toBe(0);
-    const w = drySplit('brush', 1.3, 0.5, 'mouse');
+    expect(drySplit('brush', 2, 0.2)).toBe(1);
+    expect(drySplit('brush', 1, 0.2)).toBe(0);
+    expect(drySplit('brush', 2, 0.7)).toBe(0);
+    expect(drySplit('pen', 2, 0.2)).toBe(0);
+    const w = drySplit('brush', 1.3, 0.5);
     expect(w).toBeGreaterThan(0.2); expect(w).toBeLessThan(0.3);
   });
 });

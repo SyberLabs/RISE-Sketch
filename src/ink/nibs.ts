@@ -9,7 +9,7 @@ import { clamp01, smoothstep } from '../core/num';
 import { PI } from '../core/det';
 
 /** A nib material: default size S and its range (sp), and the taper scale. */
-export interface NibDef { id: NibId; name: string; S: number; min: number; max: number; taper: number }
+interface NibDef { id: NibId; name: string; S: number; min: number; max: number; taper: number }
 
 /** The four nib materials. */
 export const NIBS: Record<NibId, NibDef> = {
@@ -28,7 +28,7 @@ export const FINGER_WIDTH = 1.35;
 export const CHISEL_CORE = 0.12;
 
 /** Charcoal laid on its side: width × (1 + CHARCOAL_LEAN·tK), tK = smoothstep(60°, 25°, alt). */
-export const CHARCOAL_LEAN = 1.2;
+const CHARCOAL_LEAN = 1.2;
 
 /**
  * Untapered nib width in sp (Pen/Brush/Charcoal: full width; Chisel: edge length E).
@@ -79,7 +79,7 @@ export function chiselAngle(alt: number, az: number): number {
  * gate is crossfaded too (0.55 → 0.45) so strands never pop in or out.
  * Device-independent: mouse/finger pressure is speed-derived, so fast strokes split.
  */
-export function drySplit(nib: NibId, vn: number, p: number, device: Device): number {
+export function drySplit(nib: NibId, vn: number, p: number): number {
   if (nib !== 'brush') return 0;
   const k = smoothstep(1.1, 1.5, vn) * smoothstep(0.55, 0.45, p);
   return k === k ? k : 0;

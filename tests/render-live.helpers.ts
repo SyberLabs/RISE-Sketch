@@ -26,7 +26,7 @@ interface State {
 }
 
 /** A Canvas2D stand-in that records what is drawn (enough of the API for render-core and render-live). */
-export class RecCtx {
+class RecCtx {
   ops: DrawOp[] = [];
   private st: State = { alpha: 1, comp: 'source-over', fill: '#000', stroke: '#000', lw: 1, m: [1, 0, 0, 1, 0, 0], dash: 0 };
   private stack: State[] = [];
@@ -116,7 +116,7 @@ export class FakeCanvas {
   getContext(_kind: string, attrs?: unknown): RecCtx { if (attrs !== undefined) this.contextAttrs = attrs; return this.ctx; }
 }
 
-export interface BakeCall { r: StrokeRecipe; c: Cooked; done: () => void; doneCalled: boolean }
+interface BakeCall { r: StrokeRecipe; c: Cooked; done: () => void; doneCalled: boolean }
 
 /** A LiveHost with a manual clock and manual bake completion. */
 export class FakeHost implements LiveHost {

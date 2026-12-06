@@ -7,15 +7,13 @@
 import type { StrokeId } from '../core/types';
 
 /** Width of the base36 millisecond prefix (36^9 ms ≈ the year 5138). */
-export const ID_MS_DIGITS = 9;
+const ID_MS_DIGITS = 9;
 /** Width of the base36 counter suffix of a stroke id. */
-export const ID_COUNTER_DIGITS = 4;
+const ID_COUNTER_DIGITS = 4;
 /** Counters at or above this no longer fit the fixed-width suffix (36^4). */
 export const ID_COUNTER_SPAN = 1679616;
 /** Largest millisecond value that fits the 9-digit prefix (36^9 - 1). */
 export const ID_MAX_MS = 101559956668415;
-/** Length of every id produced by `makeStrokeId` with an in-range counter. */
-export const STROKE_ID_LENGTH = ID_MS_DIGITS + ID_COUNTER_DIGITS;
 
 const STD_ID = /^[0-9a-z]{13}$/;
 

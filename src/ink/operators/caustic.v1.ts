@@ -1,5 +1,5 @@
 /**
- * Caustic v1 — the stroke as a mirror (promoted from the forms lab, v103; brief: lab/forms/briefs/caustic.md).
+ * Caustic v1 — the stroke as a mirror (promoted from the forms lab, v103; brief: docs/forms/briefs/caustic.md).
  *
  * A lamp shines across the page from the side the pen leans toward (from the top when the
  * pen is upright or the device has no tilt). The stroke is a polished mirror: fine reflected
@@ -96,7 +96,7 @@ const UNIT_BUDGET = 40, STROKE_BUDGET = 16000;
 const GLINT_N = 12, GLINT_STEP = PI / 6, STAR_R = 0.3, STAR_PTS = 32;
 
 /** Depth growth of the ray length: a prefix, continuous, F(1) = 1, F(4) = 2.05. */
-export function lenF(D: number): number {
+function lenF(D: number): number {
   const d = clamp(D, 0, DMAX);
   return Math.min(d, 1) * (1 + LEN_GROW * Math.max(0, d - 1));
 }

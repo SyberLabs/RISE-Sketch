@@ -2,7 +2,7 @@
  * Drives a live stroke through the fake cook and the live layer on a manual clock (tests).
  */
 import type { Ground } from '../src/core/types';
-import { createLiveLayer, type LiveLayerExtras } from '../src/render/live';
+import { createLiveLayer, type LiveLayerExtras } from '../src/render/live/layer';
 import type { LiveLayerInternal } from '../src/render/types';
 import { FakeCook, addSample, freeze, makeDraft, wavePath, type FakeDraft, type FakeOpts } from './render-live.fakecook';
 import { FakeHost } from './render-live.helpers';

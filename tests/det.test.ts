@@ -51,7 +51,8 @@ describe('det', () => {
     const a = rnd(42, 1, 7, 3), b = rnd(42, 1, 7, 3);
     expect(a).toBe(b);
     expect(rnd(42, 1, 7, 3)).not.toBe(rnd(42, 2, 7, 3));
-    let sum = 0, n = 100000;
+    let sum = 0;
+    const n = 100000;
     const bins = new Array(10).fill(0);
     for (let i = 0; i < n; i++) { const v = rnd(123, 3, i); sum += v; bins[Math.floor(v * 10)]++; expect(v).toBeGreaterThanOrEqual(0); expect(v).toBeLessThan(1); }
     expect(Math.abs(sum / n - 0.5)).toBeLessThan(0.01);

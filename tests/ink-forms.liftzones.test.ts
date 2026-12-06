@@ -48,7 +48,7 @@ function checkTrunk(r: StrokeRecipe, c: Cooked): void {
       const j = first + k, s = st + k;
       expect(c.pts[4 * j]).toBe(Math.fround(sp.x[s]));
       expect(c.pts[4 * j + 1]).toBe(Math.fround(sp.y[s]));
-      const w = sp.w[s] * env.at(sp.s[s]) * style.w, ds = drySplit(r.stroke.nib, sp.vn[s], sp.p[s], r.device);
+      const w = sp.w[s] * env.at(sp.s[s]) * style.w, ds = drySplit(r.stroke.nib, sp.vn[s], sp.p[s]);
       expect(c.pts[4 * j + 2]).toBe(Math.fround(ds > 0 ? w * (1 - ds) : w));
     }
     st += c.count[i] - 1;

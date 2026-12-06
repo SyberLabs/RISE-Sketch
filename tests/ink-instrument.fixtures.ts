@@ -18,7 +18,7 @@ export function mulberry32(seed: number): () => number {
   };
 }
 
-export interface HandOpts { hz?: number; p?: number; alt?: number; az?: number; jitter?: number; seed?: number; c?: number; cs?: number }
+interface HandOpts { hz?: number; p?: number; alt?: number; az?: number; jitter?: number; seed?: number; c?: number; cs?: number }
 
 /** A hand in sp; emits rows with doc = sp / z. */
 export class Hand {
@@ -110,7 +110,7 @@ export class Hand {
   }
 }
 
-export interface RecipeOpts {
+interface RecipeOpts {
   device?: Device; nib?: NibId; size?: number; z?: number; calib?: Calib; closed?: boolean;
   s0?: number; cut?: number; resume?: Float32Array | null; pools?: Float32Array; seed?: number;
 }
@@ -167,13 +167,4 @@ export function scribble(seed = 3, jitter = 0.25, hz = 240): Hand {
   h.moveTo(42, 141, 0.05).hold(40);
   h.moveTo(20, 60, 0.9, 0.6);
   return h;
-}
-
-/** Same bytes? (NaN-safe, bitwise.) */
-export function sameBits(a: ArrayLike<number> & { buffer?: ArrayBufferLike }, b: ArrayLike<number>, n: number): boolean {
-  const fa = new Float32Array(n), fb = new Float32Array(n);
-  for (let i = 0; i < n; i++) { fa[i] = a[i]; fb[i] = b[i]; }
-  const ua = new Uint32Array(fa.buffer), ub = new Uint32Array(fb.buffer);
-  for (let i = 0; i < n; i++) if (ua[i] !== ub[i]) return false;
-  return true;
 }
