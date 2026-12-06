@@ -3,10 +3,9 @@
  * clock, halo brightness, colour parsing, prediction caps).
  */
 import { describe, it, expect } from 'vitest';
-import {
-  ArcClock, CHILD_AT, HOT, HOT_EDGE, HOT_WINDOW, RectList, chainReveal, cssRgb, echoFoldMs, genOffset, genPhase,
-  haloAlpha, hotEta, hotMultiplier, revealMs, windowEdge,
-} from '../src/render/live';
+import { cssRgb } from '../src/render/live/draw';
+import { RectList } from '../src/render/live/polys';
+import { ArcClock, chainReveal, CHILD_AT, echoFoldMs, genOffset, genPhase, haloAlpha, HOT, HOT_EDGE, HOT_WINDOW, hotEta, hotMultiplier, revealMs, windowEdge } from '../src/render/live/timing';
 import { capPrediction, PRED_MAX_MS, PRED_MAX_PX } from '../src/render/overlay';
 import { easeOutCubic } from '../src/core/num';
 import type { InputSample } from '../src/core/types';

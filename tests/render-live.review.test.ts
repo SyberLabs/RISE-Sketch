@@ -6,7 +6,7 @@ import { describe, it, expect } from 'vitest';
 import type { Cooked, DraftStroke, FormId, StrokeRecipe } from '../src/core/types';
 import { PL, S } from '../src/core/types';
 import { createIncrementalCook } from '../src/ink/cook';
-import { ArcClock, UNGROW_MS } from '../src/render/live';
+import { ArcClock, UNGROW_MS } from '../src/render/live/timing';
 import { setup, tick, settle, drawPath, commit, PATH } from './render-live.drive';
 import { FakeCook, addSample, assemble, freeze, makeDraft, wavePath } from './render-live.fakecook';
 

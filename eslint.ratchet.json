@@ -118,8 +118,7 @@
  },
  "src/app/tool.ts": {
   "no-nested-ternary": "off",
-  "@typescript-eslint/strict-boolean-expressions": "off",
-  "complexity": 25
+  "complexity": 9
  },
  "src/assets/seed.ts": {
   "max-lines-per-function": 53
@@ -145,6 +144,9 @@
  "src/core/oklab.ts": {
   "max-params": 4
  },
+ "src/doc/codec.ts": {
+  "complexity": 11
+ },
  "src/doc/commands.ts": {
   "complexity": 13,
   "max-params": 4
@@ -152,7 +154,7 @@
  "src/doc/document.ts": {
   "no-nested-ternary": "off",
   "@typescript-eslint/no-unnecessary-condition": "off",
-  "complexity": 25,
+  "complexity": 19,
   "@typescript-eslint/strict-boolean-expressions": "off",
   "max-lines-per-function": 213,
   "max-depth": 4
@@ -167,13 +169,12 @@
   "@typescript-eslint/no-unnecessary-condition": "off"
  },
  "src/doc/serialize.ts": {
-  "complexity": 25,
   "no-nested-ternary": "off",
+  "complexity": 22,
   "max-params": 4,
   "@typescript-eslint/no-unnecessary-condition": "off",
   "@typescript-eslint/strict-boolean-expressions": "off",
-  "max-lines-per-function": 64,
-  "max-lines": 404
+  "max-lines": 354
  },
  "src/export/mp4.ts": {
   "max-params": 4,
@@ -533,13 +534,12 @@
  },
  "src/render/renderer.ts": {
   "@typescript-eslint/no-non-null-assertion": "off",
-  "max-lines-per-function": 975,
-  "complexity": 76,
+  "max-lines-per-function": 1000,
+  "complexity": 22,
   "@typescript-eslint/strict-boolean-expressions": "off",
   "@typescript-eslint/no-unnecessary-condition": "off",
   "max-params": 5,
-  "max-lines": 1055,
-  "max-depth": 4
+  "max-lines": 1080
  },
  "src/render/stats.ts": {
   "@typescript-eslint/strict-boolean-expressions": "off"

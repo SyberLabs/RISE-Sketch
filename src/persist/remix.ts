@@ -25,7 +25,8 @@
  */
 import type { Calib, Doc, StrokeRecipe } from '../core/types';
 import { S } from '../core/types';
-import { base64ToBytes, bytesToBase64, decodeF32, encodeF32, sceneHash, serializeDoc } from '../doc/serialize';
+import { sceneHash, serializeDoc } from '../doc/serialize';
+import { base64ToBytes, bytesToBase64, decodeF32, encodeF32 } from '../doc/codec';
 
 /** Where remix links point: the shipped app, whatever page made the link. */
 export const REMIX_BASE = 'https://sketch.syberlabs.io/';

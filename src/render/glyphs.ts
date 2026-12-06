@@ -24,7 +24,7 @@ import { NIBS } from '../ink/nibs';
 import { DEFAULT_CALIB } from '../ink/calib';
 import { GROUND_TOKENS, assignVariant, resolveInk, toneIndex } from '../ink/color';
 import { inkTableFor, regionMatrix, type DrawOpts } from './raster';
-import { drawInk } from './live';
+import { drawInk } from './live/draw';
 import { paintGround } from './ground';
 import type { CanvasLedgerExt } from './ledger';
 

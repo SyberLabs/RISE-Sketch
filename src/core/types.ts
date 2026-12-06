@@ -174,7 +174,7 @@ export interface Cooked {
   gen: Uint8Array;              // 0 = seed/trunk
   tone: Uint8Array;
   alpha: Float32Array;          // NIGHT design alpha × hierarchy × glow(c). Paper per-generation scales and Echo Paper
-                                //   exposure are applied at raster (render/live.ts drawInk), times ink alphaMax.
+                                //   exposure are applied at raster (render/live/draw.ts drawInk), times ink alphaMax.
   born: Float32Array;           // spine arc (sp) each poly grows from
   unit: Uint32Array;            // growth unit (anchor / station / chunk index)
   box: Float32Array;            // 4 per poly: x0, y0, x1, y1 (doc rel. origin, includes w/2)

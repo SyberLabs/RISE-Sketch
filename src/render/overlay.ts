@@ -35,7 +35,7 @@ import type { AABB, Camera, Cooked, Ground, InputSample, StrokeId, Vec2 } from '
 import { GROUND_TOKENS } from '../ink/color';
 import { easeOutCubic } from '../core/num';
 import { tracePoly, type TraceOpts } from './tessellate';
-import { RectList } from './live';
+import { RectList } from './live/polys';
 import type { NibCursor, OverlayHost, OverlayInternal } from './types';
 
 type Ctx2D = CanvasRenderingContext2D;

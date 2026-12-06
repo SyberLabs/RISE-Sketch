@@ -3,7 +3,7 @@
  * does in Replay, into a short video ready to post.
  *
  *  - Render path. The live view is a stack of CSS-blended canvases, so the screen cannot be
- *    recorded. The timelapse builds its own private live layer (render/live.ts createLiveLayer) over
+ *    recorded. The timelapse builds its own private live layer (render/live/layer.ts createLiveLayer) over
  *    two offscreen canvases at video size and plays every stroke through it exactly as Replay does
  *    (the same PlayStroke: trunk on its own timing, growth a hand's breadth behind the nib, pools
  *    rising with their halo, hot ink). Finished strokes bake into an offscreen base canvas through
@@ -29,7 +29,8 @@
  */
 import type { AABB, Cooked, Ground, StrokeRecipe } from '../core/types';
 import type { LiveHost } from '../render/types';
-import { createLiveLayer, drawInk } from '../render/live';
+import { drawInk } from '../render/live/draw';
+import { createLiveLayer } from '../render/live/layer';
 import { inkTableFor, regionMatrix } from '../render/raster';
 import { paintGround } from '../render/ground';
 import { opFor } from '../render/compositor';

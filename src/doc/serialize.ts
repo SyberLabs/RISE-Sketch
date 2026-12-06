@@ -25,6 +25,7 @@ import type { RecipeFields } from './commands';
 import { ALL_INKS, DEFAULT_TITLE } from './document';
 import { makeDocId } from './ids';
 import { migrate, MigrationError } from './migrate';
+import { LITTLE, RiseFormatError, decodeF32, encodeF32 } from './codec';
 import type { RiseJson } from './migrate';
 
 /** Current `.rise` format version. */
@@ -32,96 +33,12 @@ export const FORMAT_VERSION = 2;
 /** The `format` tag every `.rise` file carries. */
 const FORMAT_TAG = 'rise';
 
-/** A file that is not a readable `.rise` document (bad JSON, wrong tag, newer version, bad field). */
-export class RiseFormatError extends Error {
-  constructor(message: string) {
-    super(message);
-    this.name = 'RiseFormatError';
-  }
-}
-
 const DEVICES: readonly Device[] = ['pen', 'mouse', 'touch'];
 const NIBS: readonly NibId[] = ['pen', 'brush', 'chisel', 'charcoal'];
 const FORMS: readonly FormId[] = ['line', 'echo', 'sprout', 'drift', 'ripple', 'craze', 'plume', 'caustic', 'burin', 'plait', 'orbit'];
 const GROUNDS: readonly Ground[] = ['night', 'paper'];
 const AXES: readonly Symmetry['axis'][] = ['v', 'h'];
 const ID_RE = /^[0-9a-z]+$/;
-
-// ================================================================ base64 (no btoa/atob in the pure layer)
-
-const ALPHA = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
-const ENC = new Uint16Array(64);
-const DEC = new Int16Array(128).fill(-1);
-for (let i = 0; i < 64; i++) { ENC[i] = ALPHA.charCodeAt(i); DEC[ENC[i]] = i; }
-const LITTLE = new Uint8Array(new Uint32Array([1]).buffer)[0] === 1;
-const CHUNK = 3 * 4096; // bytes per String.fromCharCode batch (well under engine argument limits)
-const charBuf = new Uint16Array((CHUNK / 3) * 4);
-
-/** Standard base64 (RFC 4648, padded) of raw bytes. */
-export function bytesToBase64(b: Uint8Array): string {
-  const parts: string[] = [];
-  const n = b.length;
-  for (let off = 0; off < n; off += CHUNK) {
-    const end = Math.min(n, off + CHUNK);
-    let k = 0, i = off;
-    for (; i + 2 < end; i += 3) {
-      const v = (b[i] << 16) | (b[i + 1] << 8) | b[i + 2];
-      charBuf[k++] = ENC[v >>> 18]; charBuf[k++] = ENC[(v >>> 12) & 63];
-      charBuf[k++] = ENC[(v >>> 6) & 63]; charBuf[k++] = ENC[v & 63];
-    }
-    if (i < end) { // tail (only in the last chunk, since CHUNK is a multiple of 3)
-      const v = (b[i] << 16) | (i + 1 < end ? b[i + 1] << 8 : 0);
-      charBuf[k++] = ENC[v >>> 18]; charBuf[k++] = ENC[(v >>> 12) & 63];
-      charBuf[k++] = i + 1 < end ? ENC[(v >>> 6) & 63] : 61;
-      charBuf[k++] = 61;
-    }
-    parts.push(String.fromCharCode.apply(null, charBuf.subarray(0, k) as unknown as number[]));
-  }
-  return parts.join('');
-}
-
-/** Decode standard base64 (padding optional). Throws RiseFormatError on any invalid character or length. */
-export function base64ToBytes(s: string): Uint8Array {
-  let len = s.length;
-  while (len > 0 && s.charCodeAt(len - 1) === 61) len--;
-  const pad = s.length - len;
-  if (pad > 2 || len % 4 === 1 || (pad > 0 && s.length % 4 !== 0)) throw new RiseFormatError('invalid base64 length');
-  const out = new Uint8Array((len * 3) >>> 2);
-  let o = 0, acc = 0, bits = 0;
-  for (let i = 0; i < len; i++) {
-    const c = s.charCodeAt(i);
-    const d = c < 128 ? DEC[c] : -1;
-    if (d < 0) throw new RiseFormatError(`invalid base64 character at ${i}`);
-    acc = ((acc << 6) | d) & 0xffffff;
-    bits += 6;
-    if (bits >= 8) { bits -= 8; out[o++] = (acc >>> bits) & 255; }
-  }
-  return out;
-}
-
-function swap32(b: Uint8Array): void {
-  for (let i = 0; i + 3 < b.length; i += 4) {
-    const t0 = b[i], t1 = b[i + 1];
-    b[i] = b[i + 3]; b[i + 1] = b[i + 2]; b[i + 2] = t1; b[i + 3] = t0;
-  }
-}
-
-/** Base64 of a Float32Array's little-endian bytes (exact: every bit pattern survives). */
-export function encodeF32(a: Float32Array): string {
-  const b = new Uint8Array(a.buffer, a.byteOffset, a.byteLength);
-  if (LITTLE) return bytesToBase64(b);
-  const c = b.slice();
-  swap32(c);
-  return bytesToBase64(c);
-}
-
-/** Inverse of encodeF32. Throws RiseFormatError if the data is not whole Float32 values. */
-export function decodeF32(s: string): Float32Array {
-  const b = base64ToBytes(s);
-  if (b.length % 4 !== 0) throw new RiseFormatError('Float32 data length is not a multiple of 4 bytes');
-  if (!LITTLE) swap32(b);
-  return new Float32Array(b.buffer, 0, b.length >>> 2);
-}
 
 // ================================================================ writer
 
@@ -325,49 +242,22 @@ function readStroke(v: unknown, i: number): RecipeFields {
   const stride = s.stride === undefined ? S.STRIDE : intIn(s.stride, `${p}.stride`, 1, 64);
   if (stride !== S.STRIDE) fail(`${p}.stride`, `expected ${S.STRIDE}`);
 
-  const o = s.origin;
-  if (!Array.isArray(o) || o.length !== 2) fail(`${p}.origin`, 'expected [x, y]');
-  const origin: Vec2 = [finNum((o as unknown[])[0], `${p}.origin[0]`), finNum((o as unknown[])[1], `${p}.origin[1]`)];
+  const origin = readVec2(s.origin, `${p}.origin`);
   const z = finNum(s.z, `${p}.z`);
   if (!(z > 0)) fail(`${p}.z`, 'expected a positive number');
 
-  const cj = obj(s.calib, `${p}.calib`);
-  const calib: Calib = {
-    lo: anyNum(cj.lo, `${p}.calib.lo`), hi: anyNum(cj.hi, `${p}.calib.hi`), gamma: anyNum(cj.gamma, `${p}.calib.gamma`),
-    flat: anyNum(cj.flat, `${p}.calib.flat`), vMed: anyNum(cj.vMed, `${p}.calib.vMed`), jitter: anyNum(cj.jitter, `${p}.calib.jitter`),
-    fcMin: anyNum(cj.fcMin, `${p}.calib.fcMin`),
-  };
+  const calib = readCalib(s.calib, `${p}.calib`);
   const sj = obj(s.stroke, `${p}.stroke`);
   const stroke: StrokeStyle = { nib: oneOf(sj.nib, NIBS, `${p}.stroke.nib`), size: anyNum(sj.size, `${p}.stroke.size`) };
-  const kj = obj(s.color, `${p}.color`);
-  const ink = oneOf(kj.ink, ALL_INKS, `${p}.color.ink`);
-  let lchPair: ColorStyle['lch'] = null;
-  if (kj.lch !== null && kj.lch !== undefined) {
-    const lj = obj(kj.lch, `${p}.color.lch`);
-    lchPair = { night: lch(lj.night, `${p}.color.lch.night`), paper: lch(lj.paper, `${p}.color.lch.paper`) };
-  }
-  if (ink === 'custom' && !lchPair) fail(`${p}.color.lch`, 'a custom ink needs its colours');
-  const color: ColorStyle = { ink, k: anyNum(kj.k, `${p}.color.k`), dh: anyNum(kj.dh, `${p}.color.dh`), dL: anyNum(kj.dL, `${p}.color.dL`), lch: lchPair };
+  const color = readColor(s.color, `${p}.color`);
   const fj = obj(s.form, `${p}.form`);
   const form: FormStyle = { form: oneOf(fj.form, FORMS, `${p}.form.form`), v: intIn(fj.v, `${p}.form.v`, 1, 0xffff), base: anyNum(fj.base, `${p}.form.base`) };
 
-  let sym: Symmetry | null = null;
-  if (s.sym !== null && s.sym !== undefined) {
-    const yj = obj(s.sym, `${p}.sym`);
-    sym = { axis: oneOf(yj.axis, AXES, `${p}.sym.axis`), at: anyNum(yj.at, `${p}.sym.at`) };
-  }
-  let xf: Float64Array | null = null;
-  if (s.xf !== null && s.xf !== undefined) {
-    if (!Array.isArray(s.xf) || s.xf.length !== 6) fail(`${p}.xf`, 'expected 6 numbers');
-    xf = Float64Array.from(s.xf as unknown[], (x, j) => anyNum(x, `${p}.xf[${j}]`));
-  }
+  const sym = nullable(s.sym, `${p}.sym`, readSym);
+  const xf = nullable(s.xf, `${p}.xf`, readXf);
 
-  const samples = f32(s.samples, `${p}.samples`);
-  if (samples.length === 0 || samples.length % S.STRIDE !== 0) fail(`${p}.samples`, `expected whole rows of ${S.STRIDE} floats`);
-  const bad = sampleTimeFault(samples);
-  if (bad >= 0) fail(`${p}.samples`, `timestamp of row ${bad} is not finite or goes backwards`);
-  const pools = s.pools === undefined || s.pools === '' ? new Float32Array(0) : f32(s.pools, `${p}.pools`);
-  if (pools.length % PL.STRIDE !== 0) fail(`${p}.pools`, `expected whole rows of ${PL.STRIDE} floats`);
+  const samples = readSamples(s.samples, `${p}.samples`);
+  const pools = readPools(s.pools, `${p}.pools`);
 
   return {
     id,
@@ -379,12 +269,68 @@ function readStroke(v: unknown, i: number): RecipeFields {
     calib, stroke, color, form,
     s0: finNum(s.s0, `${p}.s0`),
     cut: intIn(s.cut, `${p}.cut`, 0, 3),
-    resume: s.resume === null || s.resume === undefined ? null : f32(s.resume, `${p}.resume`),
+    resume: nullable(s.resume, `${p}.resume`, f32),
     samples, pools,
     closed: bool(s.closed, `${p}.closed`),
     radial: bool(s.radial, `${p}.radial`),
     sym, xf,
   };
+}
+
+/** null for a missing (null or undefined) field, else the field read by `read`. */
+function nullable<T>(v: unknown, path: string, read: (v: unknown, path: string) => T): T | null {
+  return v === null || v === undefined ? null : read(v, path);
+}
+
+function readVec2(v: unknown, p: string): Vec2 {
+  if (!Array.isArray(v) || v.length !== 2) return fail(p, 'expected [x, y]');
+  return [finNum(v[0], `${p}[0]`), finNum(v[1], `${p}[1]`)];
+}
+
+function readCalib(v: unknown, p: string): Calib {
+  const cj = obj(v, p);
+  return {
+    lo: anyNum(cj.lo, `${p}.lo`), hi: anyNum(cj.hi, `${p}.hi`), gamma: anyNum(cj.gamma, `${p}.gamma`),
+    flat: anyNum(cj.flat, `${p}.flat`), vMed: anyNum(cj.vMed, `${p}.vMed`), jitter: anyNum(cj.jitter, `${p}.jitter`),
+    fcMin: anyNum(cj.fcMin, `${p}.fcMin`),
+  };
+}
+
+function readLchPair(v: unknown, p: string): NonNullable<ColorStyle['lch']> {
+  const lj = obj(v, p);
+  return { night: lch(lj.night, `${p}.night`), paper: lch(lj.paper, `${p}.paper`) };
+}
+
+function readColor(v: unknown, p: string): ColorStyle {
+  const kj = obj(v, p);
+  const ink = oneOf(kj.ink, ALL_INKS, `${p}.ink`);
+  const lchPair = nullable(kj.lch, `${p}.lch`, readLchPair);
+  if (ink === 'custom' && !lchPair) fail(`${p}.lch`, 'a custom ink needs its colours');
+  return { ink, k: anyNum(kj.k, `${p}.k`), dh: anyNum(kj.dh, `${p}.dh`), dL: anyNum(kj.dL, `${p}.dL`), lch: lchPair };
+}
+
+function readSym(v: unknown, p: string): Symmetry {
+  const yj = obj(v, p);
+  return { axis: oneOf(yj.axis, AXES, `${p}.axis`), at: anyNum(yj.at, `${p}.at`) };
+}
+
+function readXf(v: unknown, p: string): Float64Array {
+  if (!Array.isArray(v) || v.length !== 6) return fail(p, 'expected 6 numbers');
+  return Float64Array.from(v, (x: unknown, j) => anyNum(x, `${p}[${j}]`));
+}
+
+function readSamples(v: unknown, p: string): Float32Array {
+  const samples = f32(v, p);
+  if (samples.length === 0 || samples.length % S.STRIDE !== 0) fail(p, `expected whole rows of ${S.STRIDE} floats`);
+  const bad = sampleTimeFault(samples);
+  if (bad >= 0) fail(p, `timestamp of row ${bad} is not finite or goes backwards`);
+  return samples;
+}
+
+function readPools(v: unknown, p: string): Float32Array {
+  const pools = v === undefined || v === '' ? new Float32Array(0) : f32(v, p);
+  if (pools.length % PL.STRIDE !== 0) fail(p, `expected whole rows of ${PL.STRIDE} floats`);
+  return pools;
 }
 
 /**

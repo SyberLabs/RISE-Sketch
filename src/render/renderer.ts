@@ -25,12 +25,12 @@ import type {
   Glyphs, LiveHost, LiveLayer, LiveLayerInternal, Overlay, OverlayHost, OverlayInternal, RemoveAnim,
   Renderer, RendererDeps,
 } from './types';
-import { createLiveLayer, drawInk, type LiveHostExt } from './live';
+import { drawInk } from './live/draw';
+import { createLiveLayer, type LiveHostExt } from './live/layer';
 import { createOverlay } from './overlay';
 import { createGlyphs } from './glyphs';
 import { TileCache, TILE_BYTES, type AddHint, type Drawable, type Tile, type TileDraw, type TileSource, type TileView } from './tiles';
 import { capDpr, createCompositor, DIM_MS, opFor, snapshotDocBox, type Compositor } from './compositor';
-export { capDpr, snapshotDocBox, MAX_VIEWPORT_PX } from './compositor';
 import { createBloom, type Bloom } from './bloom';
 import { createLedger, deviceClass, type CanvasLedgerExt } from './ledger';
 import { inkTableFor, regionMatrix, viewMatrix, type DrawOpts } from './raster';
@@ -597,102 +597,133 @@ export function createRenderer(deps: RendererDeps | RendererOptions): RendererIm
   function frameInner(now: number, budgetMs: number): boolean {
     if (disposed) return false;
     const t0 = clock();
-    let more = false;
-    // display frame interval from back-to-back frames (urgent slices scale with it)
+    trackFrameInterval(now);
+    releaseStaleLiveHolds(t0);
+    const camOnly = camDirty && !viewDirty;
+    const forced = applyCamera();                          // 1. camera / viewport
+    let more = liveFrame(now);                             // 2. live layer
+    if (tilesFrame(t0, budgetMs, forced)) more = true;     // 3. tiles
+    if (compositeFrame(now, forced, camOnly)) more = true; // 4. composite + commit transactions
+    if (overlay.frame(now)) more = true;                   // 5. overlay
+    if (bloomFrame()) more = true;                         // 6. bloom (Night)
+    // 7. blit fallback: live layers are composited into #base
+    if (comp.blitting && liveChanged) comp.recomposeLive(bloom.front, bloom.alpha);
+    liveChanged = false;
+    if (tiles.pending > 0 && !suspended && settled) more = true;
+    return more;
+  }
+
+  /** Display frame interval from back-to-back frames (urgent slices scale with it). */
+  function trackFrameInterval(now: number): void {
     if (lastFrameAt >= 0) {
       const dt = now - lastFrameAt;
       if (dt > 4 && dt < 50) frameInterval = frameInterval * 0.9 + dt * 0.1;
     }
     lastFrameAt = now;
+  }
 
-    // safety net for live holds that never baked
-    if (held.size) {
-      for (const [id, h] of held) {
-        if (h.kind === 'live' && t0 - h.t > LIVE_HOLD_TIMEOUT_MS && !live.animating) {
-          held.delete(id);
-          if (eligible(id)) { const boxes: AABB[] = []; claim(id, null, boxes); pushTxn({ boxes }); }
-        }
-      }
+  const isStaleLiveHold = (h: Hold, t0: number): boolean =>
+    h.kind === 'live' && t0 - h.t > LIVE_HOLD_TIMEOUT_MS && !live.animating;
+
+  /** Safety net for live holds that never baked. */
+  function releaseStaleLiveHolds(t0: number): void {
+    for (const [id, h] of held) {
+      if (!isStaleLiveHold(h, t0)) continue;
+      held.delete(id);
+      if (eligible(id)) { const boxes: AABB[] = []; claim(id, null, boxes); pushTxn({ boxes }); }
     }
+  }
 
-    // 1. camera / viewport
-    let forced = false;
-    const camOnly = camDirty && !viewDirty;
-    if (camDirty || viewDirty) {
-      tiles.setView(view());
-      bloom.follow(view());
-      if (camDirty) {
-        live.onCamera(phase);  // a gesture fast-forwards and bakes every animating stroke
-        resume();
-      }
-      if (groundSwitch) finishGroundSwitch();
-      forced = true;
-      camDirty = false; viewDirty = false;
+  /** Apply a camera or viewport change; true when the frame must composite. */
+  function applyCamera(): boolean {
+    if (!camDirty && !viewDirty) return false;
+    tiles.setView(view());
+    bloom.follow(view());
+    if (camDirty) {
+      live.onCamera(phase);  // a gesture fast-forwards and bakes every animating stroke
+      resume();
     }
+    if (groundSwitch) finishGroundSwitch();
+    camDirty = false; viewDirty = false;
+    return true;
+  }
 
-    // 2. live layer (dirty rects, reveals, hot trail; may request bakes)
+  /** The live layer: dirty rects, reveals, hot trail (may request bakes). */
+  function liveFrame(now: number): boolean {
     const tl = clock();
-    if (live.frame(now)) { more = true; liveChanged = true; }
+    const more = live.frame(now);
+    if (more) liveChanged = true;
     liveMs = liveMs * 0.8 + (clock() - tl) * 0.2;
+    return more;
+  }
 
-    // 3. tiles
+  /** Tile work for this frame; true when tiles still have work to do. */
+  function tilesFrame(t0: number, budgetMs: number, forced: boolean): boolean {
     if (!suspended) tiles.ensureVisible();
     if (forced) tiles.flushDisplayed(txns.length > 0);
-    const spent = clock() - t0;
-    let tb = Math.max(1, budgetMs - spent);
-    // a user-visible edit, or a ground swap waiting on the new ground's tiles (nothing else is on
-    // screen to keep smooth, and every frame of waiting is latency on G)
-    if (settled && !live.active && (groundSwitch !== null || txns.some(t => t.urgent))) {
-      tb = Math.max(tb, Math.min(URGENT_MAX_MS, URGENT_FRAC * frameInterval) - spent);
-    }
+    const tb = tileBudget(t0, budgetMs);
     // during a gesture only cached tiles composite (DESIGN §6.9): no background tile work
-    if (!suspended && (settled || txns.length > 0) && tiles.run(settled ? tb : Math.min(tb, 2), clock)) more = true;
+    const more = !suspended && (settled || txns.length > 0) && tiles.run(settled ? tb : Math.min(tb, 2), clock);
     if (tiles.takeSkipped(skipBuf).length) requestCooks(skipBuf);
+    return more;
+  }
 
-    // 4. composite + commit transactions
+  /**
+   * What is left of the frame budget for tiles. A user-visible edit, or a ground swap waiting on
+   * the new ground's tiles, gets more (nothing else is on screen to keep smooth, and every frame
+   * of waiting is latency on G).
+   */
+  function tileBudget(t0: number, budgetMs: number): number {
+    const spent = clock() - t0;
+    const tb = Math.max(1, budgetMs - spent);
+    if (!settled || live.active || (groundSwitch === null && !txns.some(t => t.urgent))) return tb;
+    return Math.max(tb, Math.min(URGENT_MAX_MS, URGENT_FRAC * frameInterval) - spent);
+  }
+
+  /** Composite and commit the waiting transactions when they are ready; true while they wait. */
+  function compositeFrame(now: number, forced: boolean, camOnly: boolean): boolean {
     if (groundSwitch && (clock() >= groundSwitch.deadline || tiles.visibleComplete())) finishGroundSwitch();
     const allReady = txns.every(txnReady);
     const want = forced || baseDirty || tiles.changed || txns.length > 0;
     // a camera-only gesture frame may just move the last composite (no canvas work)
     const moved = want && !groundSwitch && camOnly && txns.length === 0 && !baseDirty && !liveKick && transformOnly();
-    if (!moved && want && !groundSwitch && (forced || (!suspended && allReady && !tiles.busy()))) {
-      const list = txns.splice(0, txns.length);
-      for (const t of list) if (t.before) runSafe(t.before);
-      if (tiles.inkChanged) { tiles.inkChanged = false; bloomDirty = ground === 'night'; }
-      composite();
-      for (const t of list) if (t.commit) runSafe(t.commit);
-      if (list.length) {
-        bloomDirty = ground === 'night';
-        // commits change #dry (a bake's done() clears it): the blit fallback must re-layer #base
-        liveChanged = true;
-      }
-      if (liveKick) {
-        liveKick = false;
-        if (live.frame(now)) more = true;
-        liveChanged = true;
-      }
-    } else if (txns.length && settled && !suspended) more = true;
+    if (!moved && want && !groundSwitch && (forced || (!suspended && allReady && !tiles.busy()))) return commitTxns(now);
+    return txns.length > 0 && settled && !suspended;
+  }
 
-    // 5. overlay
-    if (overlay.frame(now)) more = true;
-
-    // 6. bloom (Night): after the gesture ends and the visible tiles settle (DESIGN §6.7: during a
-    //    gesture the buffers follow the camera by CSS transform; a pause mid-gesture renders tiles
-    //    but does not recompute the glow the next event would make stale again)
-    if (bloomDirty && ground === 'night' && !groundSwitch) {
-      if (settled && phase === 'settled' && txns.length === 0 && tiles.visibleComplete()) {
-        bloom.render(comp.inkSource, view(), !reduced());
-        bloomDirty = false;
-        if (comp.blitting) liveChanged = true;
-      } else if (settled && !suspended && tiles.pending > 0) more = true;
+  /** Run every waiting transaction around one composite; true when a kicked live frame wants more. */
+  function commitTxns(now: number): boolean {
+    const list = txns.splice(0, txns.length);
+    for (const t of list) if (t.before) runSafe(t.before);
+    if (tiles.inkChanged) { tiles.inkChanged = false; bloomDirty = ground === 'night'; }
+    composite();
+    for (const t of list) if (t.commit) runSafe(t.commit);
+    if (list.length) {
+      bloomDirty = ground === 'night';
+      // commits change #dry (a bake's done() clears it): the blit fallback must re-layer #base
+      liveChanged = true;
     }
-
-    // 7. blit fallback: live layers are composited into #base
-    if (comp.blitting && liveChanged) comp.recomposeLive(bloom.front, bloom.alpha);
-    liveChanged = false;
-
-    if (tiles.pending > 0 && !suspended && settled) more = true;
+    if (!liveKick) return false;
+    liveKick = false;
+    const more = live.frame(now);
+    liveChanged = true;
     return more;
+  }
+
+  /**
+   * Bloom (Night): after the gesture ends and the visible tiles settle (DESIGN §6.7: during a
+   * gesture the buffers follow the camera by CSS transform; a pause mid-gesture renders tiles
+   * but does not recompute the glow the next event would make stale again).
+   */
+  function bloomFrame(): boolean {
+    if (!bloomDirty || ground !== 'night' || groundSwitch) return false;
+    if (settled && phase === 'settled' && txns.length === 0 && tiles.visibleComplete()) {
+      bloom.render(comp.inkSource, view(), !reduced());
+      bloomDirty = false;
+      if (comp.blitting) liveChanged = true;
+      return false;
+    }
+    return settled && !suspended && tiles.pending > 0;
   }
 
   function runSafe(fn: () => void): void {

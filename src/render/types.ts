@@ -1,6 +1,6 @@
 /**
  * Render-layer contracts (DOM types allowed). Spec: docs/DESIGN.md §6, §7.2.
- * Implemented by render/renderer.ts (createRenderer), render/live.ts, render/overlay.ts,
+ * Implemented by render/renderer.ts (createRenderer), render/live/layer.ts, render/overlay.ts,
  * render/glyphs.ts. Consumed by app/ and ui/.
  */
 import type {
@@ -155,7 +155,7 @@ export interface RendererDeps {
 
 // ============================================================================ renderer <-> live layer seam
 // render/renderer.ts (render-world agent) implements LiveHost and drives LiveLayerInternal;
-// render/live.ts (render-live agent) implements LiveLayerInternal against LiveHost.
+// render/live/layer.ts implements LiveLayerInternal against LiveHost.
 
 import type { InkTable, Mat2x3, RecipeCore, SampleBuf } from '../core/types';
 
