@@ -292,9 +292,10 @@ export async function decodeRemix(payload: string): Promise<string> {
   const nul = raw.indexOf(0, 1);
   const blobs: Uint8Array[] = [];
   const v = new DataView(raw.buffer);
-  for (let o = nul + 1, len = 0; o < raw.length; o += 4 + len) {
-    len = v.getUint32(o, true);
+  for (let o = nul + 1; o < raw.length;) {
+    const len = v.getUint32(o, true);
     blobs.push(raw.subarray(o + 4, o + 4 + len));
+    o += 4 + len;
   }
   const body = new TextDecoder('utf-8', { fatal: true }).decode(raw.subarray(1, nul));
   return body.replace(INDEX_RE, (_, key: string, i: string) => {

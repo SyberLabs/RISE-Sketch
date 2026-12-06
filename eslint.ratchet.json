@@ -1,0 +1,949 @@
+{
+ "scripts/account-e2e.mjs": {
+  "complexity": 19
+ },
+ "scripts/bench-zoom.mjs": {
+  "max-params": 4,
+  "complexity": 13
+ },
+ "scripts/e2e.mjs": {
+  "no-nested-ternary": "off",
+  "max-params": 4,
+  "complexity": 14,
+  "max-lines-per-function": 84,
+  "max-lines": 1134,
+  "prefer-const": "off"
+ },
+ "scripts/harness.mjs": {
+  "complexity": 9,
+  "max-params": 6
+ },
+ "scripts/og-image.mjs": {
+  "max-params": 6
+ },
+ "scripts/shrink.ts": {
+  "no-param-reassign": "off",
+  "no-nested-ternary": "off",
+  "max-lines-per-function": 95,
+  "complexity": 27,
+  "max-depth": 5,
+  "@typescript-eslint/strict-boolean-expressions": "off",
+  "@typescript-eslint/no-non-null-assertion": "off",
+  "@typescript-eslint/no-unnecessary-condition": "off"
+ },
+ "src/account/portal.ts": {
+  "complexity": 14,
+  "max-lines-per-function": 104,
+  "max-params": 5,
+  "@typescript-eslint/no-non-null-assertion": "off",
+  "@typescript-eslint/no-unnecessary-condition": "off"
+ },
+ "src/account/restore.ts": {
+  "max-params": 4
+ },
+ "src/account/service.ts": {
+  "max-params": 5,
+  "complexity": 16,
+  "@typescript-eslint/strict-boolean-expressions": "off"
+ },
+ "src/app/boot.ts": {
+  "max-lines-per-function": 137,
+  "complexity": 18,
+  "@typescript-eslint/strict-boolean-expressions": "off",
+  "no-nested-ternary": "off"
+ },
+ "src/app/controller.ts": {
+  "@typescript-eslint/strict-boolean-expressions": "off",
+  "max-lines-per-function": 63,
+  "complexity": 51,
+  "max-lines": 663,
+  "@typescript-eslint/no-unnecessary-condition": "off",
+  "max-depth": 4
+ },
+ "src/app/counters.ts": {
+  "complexity": 9,
+  "@typescript-eslint/strict-boolean-expressions": "off"
+ },
+ "src/app/debug.ts": {
+  "complexity": 21,
+  "@typescript-eslint/strict-boolean-expressions": "off",
+  "@typescript-eslint/no-unnecessary-condition": "off",
+  "max-lines-per-function": 68
+ },
+ "src/app/docs.ts": {
+  "max-params": 5
+ },
+ "src/app/draft.ts": {
+  "max-params": 9,
+  "complexity": 16,
+  "@typescript-eslint/strict-boolean-expressions": "off",
+  "@typescript-eslint/no-non-null-assertion": "off",
+  "max-lines-per-function": 51,
+  "max-lines": 350,
+  "@typescript-eslint/no-unnecessary-condition": "off"
+ },
+ "src/app/edits.ts": {
+  "max-params": 4,
+  "complexity": 15,
+  "max-depth": 4
+ },
+ "src/app/hints.ts": {
+  "complexity": 14
+ },
+ "src/app/library.ts": {
+  "@typescript-eslint/no-unnecessary-condition": "off",
+  "@typescript-eslint/strict-boolean-expressions": "off",
+  "complexity": 12,
+  "max-depth": 4
+ },
+ "src/app/perf.ts": {
+  "@typescript-eslint/no-unnecessary-condition": "off",
+  "@typescript-eslint/strict-boolean-expressions": "off"
+ },
+ "src/app/remix.ts": {
+  "max-params": 6
+ },
+ "src/app/replay.ts": {
+  "complexity": 15,
+  "@typescript-eslint/no-unnecessary-condition": "off"
+ },
+ "src/app/selection.ts": {
+  "complexity": 19,
+  "@typescript-eslint/strict-boolean-expressions": "off",
+  "max-lines": 357
+ },
+ "src/app/store.ts": {
+  "max-lines-per-function": 53,
+  "max-depth": 4
+ },
+ "src/app/tool.ts": {
+  "no-nested-ternary": "off",
+  "@typescript-eslint/strict-boolean-expressions": "off",
+  "complexity": 25
+ },
+ "src/assets/seed.ts": {
+  "max-lines-per-function": 53
+ },
+ "src/core/det.ts": {
+  "complexity": 13,
+  "no-nested-ternary": "off",
+  "no-param-reassign": "off",
+  "max-params": 4
+ },
+ "src/core/folds.ts": {
+  "no-nested-ternary": "off"
+ },
+ "src/core/geom.ts": {
+  "max-params": 6,
+  "no-nested-ternary": "off",
+  "complexity": 10,
+  "@typescript-eslint/no-non-null-assertion": "off"
+ },
+ "src/core/num.ts": {
+  "no-nested-ternary": "off"
+ },
+ "src/core/oklab.ts": {
+  "max-params": 4
+ },
+ "src/doc/commands.ts": {
+  "complexity": 13,
+  "max-params": 4
+ },
+ "src/doc/document.ts": {
+  "no-nested-ternary": "off",
+  "@typescript-eslint/no-unnecessary-condition": "off",
+  "complexity": 25,
+  "@typescript-eslint/strict-boolean-expressions": "off",
+  "max-lines-per-function": 213,
+  "max-depth": 4
+ },
+ "src/doc/history.ts": {
+  "no-nested-ternary": "off"
+ },
+ "src/doc/migrate.ts": {
+  "@typescript-eslint/strict-boolean-expressions": "off",
+  "max-params": 4,
+  "complexity": 10,
+  "@typescript-eslint/no-unnecessary-condition": "off"
+ },
+ "src/doc/serialize.ts": {
+  "complexity": 25,
+  "no-nested-ternary": "off",
+  "max-params": 4,
+  "@typescript-eslint/no-unnecessary-condition": "off",
+  "@typescript-eslint/strict-boolean-expressions": "off",
+  "max-lines-per-function": 64,
+  "max-lines": 404
+ },
+ "src/export/mp4.ts": {
+  "max-params": 4,
+  "max-lines-per-function": 61,
+  "@typescript-eslint/strict-boolean-expressions": "off",
+  "@typescript-eslint/no-unnecessary-condition": "off"
+ },
+ "src/export/png.ts": {
+  "complexity": 16,
+  "@typescript-eslint/no-unnecessary-condition": "off",
+  "@typescript-eslint/strict-boolean-expressions": "off"
+ },
+ "src/export/timelapse.ts": {
+  "no-nested-ternary": "off",
+  "@typescript-eslint/strict-boolean-expressions": "off",
+  "max-lines-per-function": 149,
+  "complexity": 22,
+  "@typescript-eslint/no-non-null-assertion": "off"
+ },
+ "src/ink/calib.ts": {
+  "max-params": 6,
+  "complexity": 25,
+  "no-nested-ternary": "off",
+  "@typescript-eslint/no-unnecessary-condition": "off",
+  "@typescript-eslint/strict-boolean-expressions": "off",
+  "max-depth": 4
+ },
+ "src/ink/color.ts": {
+  "max-params": 7,
+  "no-nested-ternary": "off",
+  "complexity": 10
+ },
+ "src/ink/cook.ts": {
+  "complexity": 48,
+  "max-params": 7,
+  "max-lines-per-function": 110,
+  "no-nested-ternary": "off",
+  "max-depth": 5,
+  "max-lines": 900
+ },
+ "src/ink/envelope.ts": {
+  "max-params": 9,
+  "no-nested-ternary": "off",
+  "complexity": 15,
+  "max-depth": 4
+ },
+ "src/ink/nibs.ts": {
+  "max-params": 6,
+  "complexity": 10
+ },
+ "src/ink/noise.ts": {
+  "max-params": 4
+ },
+ "src/ink/operators/burin.v1.ts": {
+  "max-params": 10,
+  "complexity": 19,
+  "max-lines-per-function": 73
+ },
+ "src/ink/operators/caustic.v1.ts": {
+  "no-nested-ternary": "off",
+  "max-params": 10,
+  "max-lines-per-function": 61,
+  "complexity": 26,
+  "max-depth": 7
+ },
+ "src/ink/operators/craze.v1.ts": {
+  "max-params": 10,
+  "no-param-reassign": "off",
+  "max-lines-per-function": 85,
+  "complexity": 40,
+  "no-nested-ternary": "off",
+  "max-depth": 4,
+  "max-lines": 397
+ },
+ "src/ink/operators/drift.v1.ts": {
+  "max-params": 9,
+  "no-param-reassign": "off"
+ },
+ "src/ink/operators/drift.v2.ts": {
+  "max-params": 9,
+  "no-param-reassign": "off",
+  "complexity": 13,
+  "no-nested-ternary": "off"
+ },
+ "src/ink/operators/echo.v1.ts": {
+  "max-params": 12,
+  "complexity": 16,
+  "max-depth": 4,
+  "@typescript-eslint/no-non-null-assertion": "off",
+  "max-lines": 305
+ },
+ "src/ink/operators/line.v1.ts": {
+  "no-nested-ternary": "off",
+  "max-params": 5,
+  "complexity": 14
+ },
+ "src/ink/operators/orbit.v1.ts": {
+  "max-params": 14,
+  "no-nested-ternary": "off",
+  "max-lines-per-function": 76,
+  "complexity": 34
+ },
+ "src/ink/operators/plait.v1.ts": {
+  "max-params": 13,
+  "max-lines-per-function": 76,
+  "complexity": 51,
+  "@typescript-eslint/no-non-null-assertion": "off",
+  "max-depth": 5,
+  "max-lines": 394
+ },
+ "src/ink/operators/plume.v1.ts": {
+  "max-params": 17,
+  "no-nested-ternary": "off",
+  "no-param-reassign": "off",
+  "complexity": 23,
+  "max-depth": 4
+ },
+ "src/ink/operators/ripple.v2.ts": {
+  "max-params": 10,
+  "no-nested-ternary": "off",
+  "max-lines-per-function": 54,
+  "complexity": 26,
+  "max-depth": 5,
+  "max-lines": 318
+ },
+ "src/ink/operators/sprout.v1.ts": {
+  "max-params": 9,
+  "complexity": 12,
+  "max-depth": 5,
+  "no-nested-ternary": "off"
+ },
+ "src/ink/operators/sprout.v2.ts": {
+  "max-params": 11,
+  "complexity": 18,
+  "no-nested-ternary": "off",
+  "max-depth": 5,
+  "@typescript-eslint/no-unnecessary-condition": "off",
+  "max-lines": 427
+ },
+ "src/ink/operators/types.ts": {
+  "no-nested-ternary": "off",
+  "max-params": 9,
+  "complexity": 22,
+  "max-lines": 352,
+  "max-depth": 5
+ },
+ "src/ink/rise.ts": {
+  "max-params": 6,
+  "max-lines-per-function": 74,
+  "complexity": 35,
+  "no-param-reassign": "off",
+  "no-nested-ternary": "off",
+  "max-depth": 4
+ },
+ "src/ink/signals.ts": {
+  "complexity": 26,
+  "max-params": 8,
+  "no-nested-ternary": "off"
+ },
+ "src/ink/spine.ts": {
+  "complexity": 12,
+  "@typescript-eslint/no-non-null-assertion": "off",
+  "max-params": 6,
+  "max-lines": 548,
+  "no-nested-ternary": "off"
+ },
+ "src/ink/stabilize.ts": {
+  "max-depth": 4
+ },
+ "src/ink/symmetry.ts": {
+  "max-params": 7
+ },
+ "src/ink/tooth.ts": {
+  "max-params": 4,
+  "max-depth": 5,
+  "complexity": 9
+ },
+ "src/input/arbiter.ts": {
+  "complexity": 32,
+  "max-lines-per-function": 72,
+  "max-lines": 811,
+  "max-params": 5,
+  "@typescript-eslint/no-unnecessary-condition": "off",
+  "@typescript-eslint/strict-boolean-expressions": "off"
+ },
+ "src/input/devices.ts": {
+  "no-nested-ternary": "off",
+  "complexity": 11
+ },
+ "src/input/gestures.ts": {
+  "max-params": 6,
+  "complexity": 11,
+  "no-nested-ternary": "off"
+ },
+ "src/input/index.ts": {
+  "max-lines-per-function": 261,
+  "no-nested-ternary": "off",
+  "complexity": 18
+ },
+ "src/input/keys.ts": {
+  "complexity": 9
+ },
+ "src/input/pointer.ts": {
+  "no-nested-ternary": "off",
+  "complexity": 17,
+  "max-params": 4
+ },
+ "src/input/wheel.ts": {
+  "no-nested-ternary": "off"
+ },
+ "src/main.ts": {
+  "@typescript-eslint/no-unnecessary-condition": "off"
+ },
+ "src/persist/autosave.ts": {
+  "@typescript-eslint/strict-boolean-expressions": "off",
+  "max-lines-per-function": 261,
+  "complexity": 21,
+  "max-lines": 334
+ },
+ "src/persist/files.ts": {
+  "no-control-regex": "off"
+ },
+ "src/persist/idb.ts": {
+  "complexity": 11,
+  "@typescript-eslint/no-unnecessary-condition": "off",
+  "max-params": 5,
+  "max-lines-per-function": 156,
+  "@typescript-eslint/strict-boolean-expressions": "off",
+  "no-nested-ternary": "off"
+ },
+ "src/persist/pngproject.ts": {
+  "max-params": 4
+ },
+ "src/persist/prefs.ts": {
+  "@typescript-eslint/strict-boolean-expressions": "off",
+  "max-depth": 4
+ },
+ "src/persist/remix.ts": {
+  "@typescript-eslint/strict-boolean-expressions": "off",
+  "no-param-reassign": "off",
+  "complexity": 14,
+  "@typescript-eslint/no-unnecessary-condition": "off"
+ },
+ "src/render/batch.ts": {
+  "no-nested-ternary": "off",
+  "max-params": 5,
+  "complexity": 17,
+  "no-param-reassign": "off"
+ },
+ "src/render/bloom.ts": {
+  "@typescript-eslint/no-non-null-assertion": "off",
+  "max-lines-per-function": 140,
+  "max-params": 4,
+  "@typescript-eslint/no-unnecessary-condition": "off",
+  "@typescript-eslint/strict-boolean-expressions": "off",
+  "complexity": 10
+ },
+ "src/render/camera.ts": {
+  "no-nested-ternary": "off",
+  "max-params": 6,
+  "complexity": 9
+ },
+ "src/render/compositor.ts": {
+  "max-params": 5,
+  "max-lines-per-function": 202,
+  "@typescript-eslint/no-non-null-assertion": "off"
+ },
+ "src/render/glyphs.ts": {
+  "max-params": 10,
+  "@typescript-eslint/no-unnecessary-condition": "off",
+  "complexity": 27,
+  "max-lines-per-function": 304,
+  "@typescript-eslint/no-non-null-assertion": "off",
+  "max-lines": 445,
+  "@typescript-eslint/strict-boolean-expressions": "off"
+ },
+ "src/render/ground.ts": {
+  "max-params": 4
+ },
+ "src/render/ledger.ts": {
+  "complexity": 14,
+  "@typescript-eslint/no-unnecessary-condition": "off",
+  "@typescript-eslint/strict-boolean-expressions": "off",
+  "max-lines-per-function": 84,
+  "max-params": 4
+ },
+ "src/render/live/anim.ts": {
+  "max-params": 7,
+  "complexity": 24,
+  "no-nested-ternary": "off"
+ },
+ "src/render/live/draw.ts": {
+  "max-params": 10,
+  "complexity": 37,
+  "max-lines-per-function": 86,
+  "max-depth": 4
+ },
+ "src/render/live/items.ts": {
+  "max-params": 5,
+  "max-lines-per-function": 87,
+  "complexity": 58,
+  "no-nested-ternary": "off",
+  "max-depth": 5,
+  "@typescript-eslint/no-unnecessary-condition": "off"
+ },
+ "src/render/live/layer.ts": {
+  "max-lines-per-function": 480,
+  "complexity": 29,
+  "@typescript-eslint/strict-boolean-expressions": "off",
+  "max-lines": 517,
+  "max-depth": 4,
+  "no-nested-ternary": "off"
+ },
+ "src/render/live/play.ts": {
+  "max-lines-per-function": 95,
+  "max-params": 5,
+  "complexity": 39,
+  "no-nested-ternary": "off"
+ },
+ "src/render/live/polys.ts": {
+  "max-params": 11,
+  "complexity": 18,
+  "no-param-reassign": "off",
+  "max-lines": 347
+ },
+ "src/render/live/stroke.ts": {
+  "max-lines-per-function": 105,
+  "complexity": 49,
+  "max-depth": 4,
+  "@typescript-eslint/no-unnecessary-condition": "off",
+  "@typescript-eslint/strict-boolean-expressions": "off",
+  "max-params": 7,
+  "max-lines": 380
+ },
+ "src/render/live/timing.ts": {
+  "no-nested-ternary": "off",
+  "max-params": 5,
+  "complexity": 13,
+  "no-param-reassign": "off"
+ },
+ "src/render/overlay.ts": {
+  "complexity": 22,
+  "max-lines-per-function": 500,
+  "max-params": 7,
+  "no-param-reassign": "off",
+  "max-lines": 546,
+  "@typescript-eslint/no-non-null-assertion": "off"
+ },
+ "src/render/raster.ts": {
+  "max-params": 14,
+  "complexity": 76,
+  "max-lines-per-function": 114,
+  "@typescript-eslint/no-non-null-assertion": "off",
+  "no-nested-ternary": "off",
+  "max-depth": 5,
+  "max-lines": 409
+ },
+ "src/render/renderer.ts": {
+  "@typescript-eslint/no-non-null-assertion": "off",
+  "max-lines-per-function": 975,
+  "complexity": 76,
+  "@typescript-eslint/strict-boolean-expressions": "off",
+  "@typescript-eslint/no-unnecessary-condition": "off",
+  "max-params": 5,
+  "max-lines": 1055,
+  "max-depth": 4
+ },
+ "src/render/stats.ts": {
+  "@typescript-eslint/strict-boolean-expressions": "off"
+ },
+ "src/render/tessellate.ts": {
+  "max-params": 8,
+  "complexity": 52,
+  "@typescript-eslint/no-non-null-assertion": "off",
+  "max-depth": 4,
+  "max-lines-per-function": 67,
+  "no-nested-ternary": "off",
+  "max-lines": 678,
+  "no-param-reassign": "off"
+ },
+ "src/render/tiles.ts": {
+  "max-params": 7,
+  "complexity": 21,
+  "@typescript-eslint/no-non-null-assertion": "off",
+  "max-depth": 4,
+  "@typescript-eslint/no-unnecessary-condition": "off",
+  "max-lines": 719,
+  "@typescript-eslint/strict-boolean-expressions": "off"
+ },
+ "src/render/tooth.ts": {
+  "no-nested-ternary": "off",
+  "max-lines-per-function": 76,
+  "max-params": 12,
+  "complexity": 31,
+  "@typescript-eslint/no-non-null-assertion": "off",
+  "max-depth": 5
+ },
+ "src/scene/kitchen.ts": {
+  "complexity": 26,
+  "max-lines-per-function": 52
+ },
+ "src/scene/occupancy.ts": {
+  "no-nested-ternary": "off",
+  "max-params": 9,
+  "complexity": 16,
+  "max-lines-per-function": 277,
+  "max-lines": 412,
+  "no-param-reassign": "off",
+  "@typescript-eslint/no-non-null-assertion": "off",
+  "@typescript-eslint/strict-boolean-expressions": "off"
+ },
+ "src/scene/query.ts": {
+  "max-params": 9,
+  "complexity": 18,
+  "max-depth": 5,
+  "no-nested-ternary": "off"
+ },
+ "src/scene/rtree.ts": {
+  "complexity": 23,
+  "max-lines-per-function": 53,
+  "@typescript-eslint/no-non-null-assertion": "off"
+ },
+ "src/scene/scene.ts": {
+  "max-lines-per-function": 389,
+  "complexity": 25,
+  "@typescript-eslint/no-unnecessary-condition": "off",
+  "max-params": 5,
+  "max-lines": 468,
+  "@typescript-eslint/no-non-null-assertion": "off"
+ },
+ "src/sched/frame.ts": {
+  "max-lines-per-function": 88,
+  "complexity": 17,
+  "no-nested-ternary": "off"
+ },
+ "src/sched/jobs.ts": {
+  "max-lines-per-function": 99,
+  "complexity": 15,
+  "no-nested-ternary": "off",
+  "@typescript-eslint/no-non-null-assertion": "off",
+  "max-depth": 4
+ },
+ "src/ui/chip.ts": {
+  "complexity": 16,
+  "max-lines-per-function": 133,
+  "@typescript-eslint/no-non-null-assertion": "off",
+  "max-lines": 402,
+  "no-nested-ternary": "off"
+ },
+ "src/ui/dock.ts": {
+  "max-lines-per-function": 95,
+  "complexity": 11,
+  "no-nested-ternary": "off"
+ },
+ "src/ui/help.ts": {
+  "@typescript-eslint/strict-boolean-expressions": "off",
+  "max-lines-per-function": 110,
+  "@typescript-eslint/no-non-null-assertion": "off"
+ },
+ "src/ui/hints.ts": {
+  "complexity": 17,
+  "max-lines-per-function": 88,
+  "@typescript-eslint/strict-boolean-expressions": "off"
+ },
+ "src/ui/index.ts": {
+  "no-nested-ternary": "off",
+  "max-lines-per-function": 196,
+  "complexity": 10
+ },
+ "src/ui/menu.ts": {
+  "complexity": 22,
+  "max-lines-per-function": 101,
+  "@typescript-eslint/no-non-null-assertion": "off",
+  "@typescript-eslint/strict-boolean-expressions": "off"
+ },
+ "src/ui/recent.ts": {
+  "max-lines-per-function": 117,
+  "@typescript-eslint/strict-boolean-expressions": "off",
+  "complexity": 9
+ },
+ "src/ui/selectionbar.ts": {
+  "max-params": 5,
+  "complexity": 13
+ },
+ "src/ui/sheet.ts": {
+  "no-nested-ternary": "off",
+  "max-lines-per-function": 185,
+  "complexity": 22,
+  "@typescript-eslint/no-unnecessary-condition": "off",
+  "@typescript-eslint/strict-boolean-expressions": "off",
+  "max-params": 4,
+  "max-lines": 562
+ },
+ "src/ui/toast.ts": {
+  "max-lines-per-function": 80,
+  "complexity": 13,
+  "@typescript-eslint/no-non-null-assertion": "off"
+ },
+ "src/ui/viewchip.ts": {
+  "complexity": 9
+ },
+ "tests/build.shrink.test.ts": {
+  "@typescript-eslint/no-non-null-assertion": "off",
+  "complexity": 13
+ },
+ "tests/core.test.ts": {
+  "@typescript-eslint/no-non-null-assertion": "off"
+ },
+ "tests/doc-persist.autosave.test.ts": {
+  "@typescript-eslint/strict-boolean-expressions": "off",
+  "@typescript-eslint/no-non-null-assertion": "off",
+  "complexity": 9
+ },
+ "tests/doc-persist.commands.test.ts": {
+  "@typescript-eslint/no-non-null-assertion": "off"
+ },
+ "tests/doc-persist.document.test.ts": {
+  "complexity": 11
+ },
+ "tests/doc-persist.helpers.ts": {
+  "@typescript-eslint/strict-boolean-expressions": "off"
+ },
+ "tests/doc-persist.history.test.ts": {
+  "@typescript-eslint/no-non-null-assertion": "off"
+ },
+ "tests/doc-persist.pngproject.test.ts": {
+  "@typescript-eslint/no-non-null-assertion": "off"
+ },
+ "tests/doc-persist.remix.test.ts": {
+  "@typescript-eslint/no-non-null-assertion": "off"
+ },
+ "tests/doc-persist.serialize.test.ts": {
+  "@typescript-eslint/no-explicit-any": "off"
+ },
+ "tests/export.timelapse.test.ts": {
+  "complexity": 9,
+  "@typescript-eslint/no-non-null-assertion": "off"
+ },
+ "tests/ink-forms.burin.test.ts": {
+  "complexity": 21
+ },
+ "tests/ink-forms.caustic.test.ts": {
+  "complexity": 12
+ },
+ "tests/ink-forms.craze.test.ts": {
+  "complexity": 9
+ },
+ "tests/ink-forms.drift2.test.ts": {
+  "no-nested-ternary": "off",
+  "complexity": 12,
+  "max-depth": 4
+ },
+ "tests/ink-forms.fixtures.ts": {
+  "complexity": 29,
+  "@typescript-eslint/strict-boolean-expressions": "off",
+  "max-depth": 4,
+  "@typescript-eslint/no-unnecessary-condition": "off"
+ },
+ "tests/ink-forms.golden.test.ts": {
+  "@typescript-eslint/strict-boolean-expressions": "off"
+ },
+ "tests/ink-forms.incremental.test.ts": {
+  "complexity": 21,
+  "no-nested-ternary": "off",
+  "max-depth": 4,
+  "@typescript-eslint/strict-boolean-expressions": "off"
+ },
+ "tests/ink-forms.liftzones.test.ts": {
+  "complexity": 9,
+  "@typescript-eslint/no-unnecessary-condition": "off"
+ },
+ "tests/ink-forms.operators.test.ts": {
+  "complexity": 10,
+  "no-nested-ternary": "off",
+  "max-depth": 4,
+  "@typescript-eslint/no-non-null-assertion": "off"
+ },
+ "tests/ink-forms.orbit.test.ts": {
+  "complexity": 9,
+  "@typescript-eslint/no-non-null-assertion": "off"
+ },
+ "tests/ink-forms.plait.test.ts": {
+  "@typescript-eslint/no-unnecessary-condition": "off",
+  "complexity": 12,
+  "max-depth": 6
+ },
+ "tests/ink-forms.review.test.ts": {
+  "@typescript-eslint/no-non-null-assertion": "off",
+  "max-depth": 5,
+  "complexity": 26,
+  "@typescript-eslint/strict-boolean-expressions": "off"
+ },
+ "tests/ink-forms.ripple.test.ts": {
+  "max-depth": 4,
+  "complexity": 12,
+  "@typescript-eslint/no-non-null-assertion": "off"
+ },
+ "tests/ink-forms.split.test.ts": {
+  "@typescript-eslint/no-unnecessary-condition": "off"
+ },
+ "tests/ink-forms.sprout2.test.ts": {
+  "no-nested-ternary": "off",
+  "complexity": 19,
+  "@typescript-eslint/no-non-null-assertion": "off"
+ },
+ "tests/ink-instrument.calib.test.ts": {
+  "@typescript-eslint/no-non-null-assertion": "off"
+ },
+ "tests/ink-instrument.envelope.test.ts": {
+  "complexity": 11
+ },
+ "tests/ink-instrument.fixtures.ts": {
+  "complexity": 13
+ },
+ "tests/ink-instrument.fuzz.test.ts": {
+  "complexity": 14,
+  "@typescript-eslint/strict-boolean-expressions": "off",
+  "max-depth": 4
+ },
+ "tests/ink-instrument.rise.test.ts": {
+  "complexity": 14,
+  "@typescript-eslint/no-non-null-assertion": "off",
+  "no-nested-ternary": "off"
+ },
+ "tests/ink-instrument.spine.test.ts": {
+  "complexity": 11,
+  "no-nested-ternary": "off",
+  "max-depth": 4
+ },
+ "tests/ink-instrument.tooth.test.ts": {
+  "@typescript-eslint/no-non-null-assertion": "off"
+ },
+ "tests/ink-symmetry.test.ts": {
+  "@typescript-eslint/no-non-null-assertion": "off"
+ },
+ "tests/input.arbiter.test.ts": {
+  "@typescript-eslint/no-unnecessary-condition": "off",
+  "@typescript-eslint/strict-boolean-expressions": "off",
+  "no-nested-ternary": "off"
+ },
+ "tests/input.pointer.test.ts": {
+  "@typescript-eslint/no-non-null-assertion": "off"
+ },
+ "tests/purity.test.ts": {
+  "complexity": 10,
+  "@typescript-eslint/no-unnecessary-condition": "off",
+  "@typescript-eslint/strict-boolean-expressions": "off"
+ },
+ "tests/render-core.color.test.ts": {
+  "@typescript-eslint/no-non-null-assertion": "off",
+  "max-depth": 4
+ },
+ "tests/render-core.fixtures.ts": {
+  "complexity": 9,
+  "@typescript-eslint/no-non-null-assertion": "off",
+  "max-depth": 4
+ },
+ "tests/render-core.ledger.test.ts": {
+  "@typescript-eslint/no-non-null-assertion": "off"
+ },
+ "tests/render-core.raster.test.ts": {
+  "@typescript-eslint/no-non-null-assertion": "off"
+ },
+ "tests/render-core.review.test.ts": {
+  "complexity": 9,
+  "no-useless-assignment": "off",
+  "@typescript-eslint/no-non-null-assertion": "off"
+ },
+ "tests/render-core.tessellate.test.ts": {
+  "complexity": 15,
+  "@typescript-eslint/no-non-null-assertion": "off",
+  "max-depth": 5
+ },
+ "tests/render-core.tooth.test.ts": {
+  "@typescript-eslint/no-unnecessary-condition": "off",
+  "@typescript-eslint/no-non-null-assertion": "off",
+  "@typescript-eslint/strict-boolean-expressions": "off"
+ },
+ "tests/render-live.drive.ts": {
+  "@typescript-eslint/strict-boolean-expressions": "off"
+ },
+ "tests/render-live.fakecook.ts": {
+  "complexity": 20,
+  "@typescript-eslint/strict-boolean-expressions": "off",
+  "@typescript-eslint/no-unnecessary-condition": "off"
+ },
+ "tests/render-live.live.test.ts": {
+  "@typescript-eslint/no-non-null-assertion": "off",
+  "complexity": 20,
+  "no-nested-ternary": "off",
+  "@typescript-eslint/no-unnecessary-condition": "off",
+  "@typescript-eslint/strict-boolean-expressions": "off"
+ },
+ "tests/render-live.overlay.test.ts": {
+  "@typescript-eslint/no-non-null-assertion": "off"
+ },
+ "tests/render-live.realcook.test.ts": {
+  "complexity": 11,
+  "@typescript-eslint/no-non-null-assertion": "off"
+ },
+ "tests/render-live.review.test.ts": {
+  "@typescript-eslint/no-non-null-assertion": "off",
+  "@typescript-eslint/no-unnecessary-condition": "off",
+  "@typescript-eslint/strict-boolean-expressions": "off"
+ },
+ "tests/render-world.bloom.test.ts": {
+  "@typescript-eslint/no-non-null-assertion": "off"
+ },
+ "tests/render-world.dom.ts": {
+  "@typescript-eslint/no-unnecessary-condition": "off",
+  "@typescript-eslint/strict-boolean-expressions": "off",
+  "complexity": 10,
+  "@typescript-eslint/no-non-null-assertion": "off"
+ },
+ "tests/render-world.glyphs.test.ts": {
+  "@typescript-eslint/no-non-null-assertion": "off"
+ },
+ "tests/render-world.helpers.ts": {
+  "@typescript-eslint/no-non-null-assertion": "off",
+  "no-nested-ternary": "off"
+ },
+ "tests/render-world.renderer.test.ts": {
+  "@typescript-eslint/no-non-null-assertion": "off"
+ },
+ "tests/render-world.tiles.test.ts": {
+  "complexity": 39,
+  "@typescript-eslint/strict-boolean-expressions": "off",
+  "@typescript-eslint/no-non-null-assertion": "off",
+  "max-depth": 5
+ },
+ "tests/scene-sched.frame.test.ts": {
+  "no-useless-assignment": "off"
+ },
+ "tests/scene-sched.helpers.ts": {
+  "complexity": 14,
+  "@typescript-eslint/explicit-module-boundary-types": "off",
+  "no-nested-ternary": "off"
+ },
+ "tests/scene-sched.jobs.test.ts": {
+  "complexity": 13,
+  "max-depth": 5
+ },
+ "tests/scene-sched.occupancy.test.ts": {
+  "@typescript-eslint/strict-boolean-expressions": "off"
+ },
+ "tests/scene-sched.rtree.test.ts": {
+  "no-nested-ternary": "off"
+ },
+ "tests/scene-sched.scene.test.ts": {
+  "@typescript-eslint/no-non-null-assertion": "off",
+  "complexity": 12
+ },
+ "tests/ui.chips.test.ts": {
+  "@typescript-eslint/no-non-null-assertion": "off"
+ },
+ "tests/ui.content.test.ts": {
+  "@typescript-eslint/no-non-null-assertion": "off",
+  "@typescript-eslint/strict-boolean-expressions": "off"
+ },
+ "tests/ui.contrast.test.ts": {
+  "@typescript-eslint/no-unnecessary-condition": "off"
+ },
+ "tests/ui.helpers.ts": {
+  "@typescript-eslint/explicit-module-boundary-types": "off",
+  "@typescript-eslint/no-non-null-assertion": "off"
+ },
+ "tests/ui.review.test.ts": {
+  "@typescript-eslint/no-non-null-assertion": "off"
+ },
+ "vite.config.ts": {
+  "no-nested-ternary": "off"
+ }
+}

@@ -8,5 +8,6 @@ e2e-out
 # per-lane / scratch builds
 dist-lane*
 *.stackdump
-.claude/
+.claude/*
+!.claude/skills/
 .wrangler/

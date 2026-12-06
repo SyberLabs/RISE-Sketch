@@ -154,11 +154,11 @@ export function createBloom(a: HTMLCanvasElement, b: HTMLCanvasElement, ledger: 
     let w = bw, h = bh;
     for (let i = 0; i < 3; i++) {
       w = Math.max(1, Math.ceil(w / 2)); h = Math.max(1, Math.ceil(h / 2));
-      let c = chain[i];
+      const c = chain[i];
       if (!c) {
         const made = ledger.alloc(w, h, 'bloom');
         if (!made) return false;
-        c = chain[i] = made;
+        chain[i] = made;
       } else if (c.width !== w || c.height !== h) {
         if (!ledger.resize(c, w, h)) return false;
       }

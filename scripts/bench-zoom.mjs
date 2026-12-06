@@ -51,7 +51,7 @@ async function open() {
   const ready = () => page.waitForFunction(() => window.__rise && window.__rise.version, { timeout: 15000 });
   await ready();
   await R(page, () => window.__rise.wipe());
-  await page.evaluate(() => { try { localStorage.setItem('rise:firstRunDone', 'true'); } catch {} });
+  await page.evaluate(() => { try { localStorage.setItem('rise:firstRunDone', 'true'); } catch { /* storage may be blocked */ } });
   await page.reload({ waitUntil: 'load' });
   await ready();
   await idle(page);

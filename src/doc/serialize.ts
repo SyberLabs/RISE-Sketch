@@ -138,6 +138,7 @@ function write(v: JVal): string {
     case 'number': return wnum(v);
     case 'string': return JSON.stringify(v);
     case 'boolean': return v ? 'true' : 'false';
+    default: break; // an array or an object
   }
   if (Array.isArray(v)) return '[' + v.map(write).join(',') + ']';
   let s = '{', first = true;

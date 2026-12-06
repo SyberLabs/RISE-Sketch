@@ -4,12 +4,16 @@
     "types": [
       "node",
       "vite/client"
-    ]
+    ],
+    "allowJs": true,
+    "checkJs": true
   },
   "include": [
     "src",
     "tests",
     "worker",
-    "scripts/**/*.ts"
+    "scripts/**/*.ts",
+    "scripts/lint-ratchet.mjs",
+    "eslint.config.js"
   ]
 }

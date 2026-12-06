@@ -55,7 +55,7 @@ export class Library {
 
   /** Menu → Open… / Mod+O. Must be called from a user gesture (the picker needs one). */
   async openPicker(): Promise<void> {
-    let f: File | null = null;
+    let f: File | null;
     try { f = await pickFile('.rise,.png,application/json,text/plain,image/png'); } catch { f = null; }
     if (f) await this.openFile(f);
   }

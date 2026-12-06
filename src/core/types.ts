@@ -346,3 +346,8 @@ export interface ToolState {
   mode: 'draw' | 'erase';
   sym: SymmetryTool;                      // symmetry drawing (Mirror / radial); never in history
 }
+
+/** Exhaustiveness check for a switch over a discriminated union: compile error when a variant is unhandled. */
+export function assertNever(x: never): never {
+  throw new Error('unhandled variant: ' + JSON.stringify(x));
+}

@@ -1124,7 +1124,7 @@ function decimate(c: Cooked, lim: number): Cooked {
   let total = 0;
   for (let q = 0; q < nRuns; q++) total += runPts(q);
   const keepOf = (n: number, k: number): number => (n <= 2 ? n : Math.floor((n - 1) / k) + 1 + ((n - 1) % k ? 1 : 0));
-  let k = Math.max(1, Math.ceil(total / lim)), nPts = 0;
+  let k = Math.max(1, Math.ceil(total / lim)), nPts: number;
   for (; ; k++) {
     nPts = 0;
     for (let q = 0; q < nRuns; q++) nPts += keepOf(runPts(q), k);

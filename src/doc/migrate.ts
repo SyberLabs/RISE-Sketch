@@ -22,7 +22,7 @@ export type Migration = (json: RiseJson) => RiseJson;
 export const migrations: readonly (Migration | undefined)[] = [
   undefined,
   // 1 -> 2: xf was inert in v1
-  json => {
+  (json: RiseJson): RiseJson => {
     if (Array.isArray(json.strokes)) {
       for (const s of json.strokes) if (s && typeof s === 'object' && !Array.isArray(s)) (s as RiseJson).xf = null;
     }

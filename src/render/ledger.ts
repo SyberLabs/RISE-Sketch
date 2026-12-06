@@ -23,7 +23,7 @@ export const LEDGER_CAPS: Record<DeviceClass, number> = { phone: 160 * MB, table
  */
 export function deviceClass(): DeviceClass {
   if (typeof window === 'undefined' || typeof navigator === 'undefined') return 'desktop';
-  let coarse = false;
+  let coarse: boolean;
   try { coarse = !!window.matchMedia && window.matchMedia('(pointer: coarse)').matches; } catch { coarse = false; }
   const touch = (navigator.maxTouchPoints || 0) > 1;
   const sw = window.screen ? window.screen.width : window.innerWidth;

@@ -26,6 +26,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run typecheck
+      - run: npm run lint
       - run: npx vitest run
       # `npm run build` is typecheck + vite build; the typecheck already ran above.
       - run: npx vite build
