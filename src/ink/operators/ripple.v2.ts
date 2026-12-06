@@ -1,5 +1,5 @@
 /**
- * Ripple v2: interference moiré contours (promoted from the forms lab, v107; brief: lab/forms/briefs/ripple.md).
+ * Ripple v2: interference moiré contours (promoted from the forms lab, v107; brief: docs/forms/briefs/ripple.md).
  * Ripple v1 never shipped an operator: v1 recipes keep cooking as Line.
  *
  * The stroke is a ridge on a survey map, or a line dropped into still water: contour rings run

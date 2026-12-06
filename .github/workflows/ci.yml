@@ -29,10 +29,6 @@ jobs:
       - run: npx vitest run
       # `npm run build` is typecheck + vite build; the typecheck already ran above.
       - run: npx vite build
-      - name: lab typecheck
-        run: npx tsc --noEmit -p lab/tsconfig.json
-      - name: lab tests
-        run: npx vitest run --config lab/vitest.config.ts
 
   # Scenarios are split across shards by scripts/e2e.mjs itself (--shard i/n, balanced by measured
   # times), so a new scenario lands in some shard with no edit here. Each shard builds its own

@@ -1,5 +1,5 @@
 /**
- * Orbit v1: epicycles around the nib (promoted from the forms lab, v106; brief: lab/forms/briefs/orbit.md).
+ * Orbit v1: epicycles around the nib (promoted from the forms lab, v106; brief: docs/forms/briefs/orbit.md).
  *
  * A satellite circles the nib as it travels; its trail (a trochoid in the moving frame
  * (t, n) of the spine) curls along the stroke as one unbroken rope of loops. Rising adds

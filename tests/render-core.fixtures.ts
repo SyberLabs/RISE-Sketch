@@ -1,5 +1,5 @@
 /**
- * render-core test fixtures (also imported by sandbox/render-core): a hand-built Cooked
+ * render-core test fixtures: a hand-built Cooked
  * builder, a recording PathSink and a flattening PathSink that measures nonzero winding.
  */
 import type { AABB, Cooked } from '../src/core/types';

@@ -1,5 +1,5 @@
 /**
- * Plait v1: a woven cord along the line (promoted from the forms lab, v105; brief: lab/forms/briefs/plait.md).
+ * Plait v1: a woven cord along the line (promoted from the forms lab, v105; brief: docs/forms/briefs/plait.md).
  *
  * The stroke becomes a cord. As it rises the gen-0 trunk thins to a core strand and strands
  * twine around it in the 120° rhythm of a three-strand plait, passing OVER and UNDER with the

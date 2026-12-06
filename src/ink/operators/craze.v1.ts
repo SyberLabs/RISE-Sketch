@@ -1,5 +1,5 @@
 /**
- * Craze v1 — the stroke as a drying film (promoted from the forms lab, v101; brief: lab/forms/briefs/craze.md).
+ * Craze v1 — the stroke as a drying film (promoted from the forms lab, v101; brief: docs/forms/briefs/craze.md).
  *
  * A band about twice the nib wide dries into a cellular crack NETWORK. The chain walks
  * the arc in plates: unit j is the transverse crack at s_j (gen 1) plus the plate behind it,

@@ -1,5 +1,5 @@
 /**
- * Burin v1 — engraving that follows the form (promoted from the forms lab, v104; brief: lab/forms/briefs/burin.md).
+ * Burin v1 — engraving that follows the form (promoted from the forms lab, v104; brief: docs/forms/briefs/burin.md).
  *
  * The stroke becomes an engraver's contour: short lozenge ticks (thin, thick, thin — the
  * burin's cut) are laid ACROSS it on the side the light does not reach, so a straight run

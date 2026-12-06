@@ -24,7 +24,7 @@ export interface FormMeta { id: FormId; name: string; dMax: number; baseDefault:
 
 /**
  * The Forms. Craze, Plume, Caustic, Burin, Plait and Orbit were promoted from the forms lab
- * (lab/forms, prototypes v101–v106) with unchanged geometry; Ripple v2 from prototype v107.
+ * (prototypes v101–v106, briefs in docs/forms/briefs) with unchanged geometry; Ripple v2 from prototype v107.
  */
 export const FORMS: Record<FormId, FormMeta> = {
   line: { id: 'line', name: 'Line', dMax: 5, baseDefault: 0, locality: 'local', p0: true },
@@ -56,27 +56,12 @@ const V1: Record<FormId, FormOps> = { line, echo, sprout, drift, ripple: line, c
  */
 const LATER: Partial<Record<FormId, Record<number, FormOps>>> = { sprout: { 2: sprout2 }, drift: { 2: drift2 }, ripple: { 2: ripple2 } };
 
-/** Operators registered at runtime by exact (form, version): experiments and future versions. */
-const EXTRA: Map<string, FormOps> = new Map();
-
 /**
- * Register an operator for an exact (form, version). Shipping operators live in V1; this
- * hook lets the forms lab (lab/forms) and tests cook prototypes through the real pipeline
- * under versions no shipped recipe uses (>= 100). Returns a function that unregisters it.
- */
-export function registerOperator(form: FormId, v: number, ops: FormOps): () => void {
-  const key = form + '@' + v;
-  EXTRA.set(key, ops);
-  return () => { if (EXTRA.get(key) === ops) EXTRA.delete(key); };
-}
-
-/**
- * The operator for a Form and version. Exact runtime registrations win, then the shipped
- * later versions (LATER); otherwise unknown versions fall back to v1, and Ripple (P1, no operator yet) cooks as Line, so every
- * recipe still renders.
+ * The operator for a Form and version: a shipped later version (LATER) when there is one,
+ * otherwise v1 (Ripple v1 never had an operator and cooks as Line), so every recipe renders.
  */
 export function operatorFor(form: FormId, v: number): FormOps {
-  return EXTRA.get(form + '@' + v) ?? LATER[form]?.[v] ?? V1[form] ?? line;
+  return LATER[form]?.[v] ?? V1[form];
 }
 
 /**

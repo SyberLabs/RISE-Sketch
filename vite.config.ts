@@ -4,7 +4,7 @@ import { shrink } from './scripts/shrink.ts';
 
 // Modes:
 //  - `vite build --mode single` emits one self-contained HTML file (dist-single/index.html) that
-//    opens by double-click, like the original procedural-ink.html demo. This is what users get.
+//    opens by double-click. This is what users get.
 //  - `vite build --mode debug` emits the same single file with the `?debug` test plumbing
 //    (window.__rise, perf counters) compiled in, to dist-debug/index.html. scripts/e2e.mjs builds
 //    and drives this one. Dev (`vite`) and vitest also have __DEBUG__ on.

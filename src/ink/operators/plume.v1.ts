@@ -1,5 +1,5 @@
 /**
- * Plume v1 — the stroke as a rachis (promoted from the forms lab, v102; brief: lab/forms/briefs/plume.md).
+ * Plume v1 — the stroke as a rachis (promoted from the forms lab, v102; brief: docs/forms/briefs/plume.md).
  *
  * The stroke is a feather's shaft. From both edges grows a vane of dense, parallel, gently
  * curved barbs with a soft undulating outer edge (a 24 sp lattice of random vane widths);

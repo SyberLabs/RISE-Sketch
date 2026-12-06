@@ -1,5 +1,5 @@
 /**
- * Caustic v1 — the stroke as a mirror (promoted from the forms lab, v103; brief: lab/forms/briefs/caustic.md).
+ * Caustic v1 — the stroke as a mirror (promoted from the forms lab, v103; brief: docs/forms/briefs/caustic.md).
  *
  * A lamp shines across the page from the side the pen leans toward (from the top when the
  * pen is upright or the device has no tilt). The stroke is a polished mirror: fine reflected
