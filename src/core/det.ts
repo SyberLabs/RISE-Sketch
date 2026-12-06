@@ -20,7 +20,7 @@ const HI = LE ? 1 : 0, LO = LE ? 0 : 1;
 
 export const PI = 3.141592653589793;
 export const TAU = 6.283185307179586;
-export const HALF_PI = 1.5707963267948966;
+const HALF_PI = 1.5707963267948966;
 
 /** 2^k for integer k in [-1074, 1023], exact. */
 export function pow2i(k: number): number {
@@ -193,8 +193,6 @@ export function dpow(x: number, y: number): number {
   }
   return dexp(y * dlog(x));
 }
-
-export const dhypot = (x: number, y: number): number => Math.sqrt(x * x + y * y);
 
 // ---------------------------------------------------------------- hashing / addressed RNG
 

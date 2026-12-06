@@ -25,13 +25,13 @@ import { bindPress, fitCanvas, foldsGlyph, FORM_NAMES, INK_NAMES, NIB_NAMES, siz
 import type { Layout, UICtx } from './index';
 import { foldsAt, foldsName } from '../core/folds';
 
-export const SHEET_MS = 160;
+const SHEET_MS = 160;
 
 // ============================================================================ frame
 
-export type FrameKind = 'chip' | 'menu' | 'full';
+type FrameKind = 'chip' | 'menu' | 'full';
 
-export interface FrameOpts {
+interface FrameOpts {
   kind: FrameKind;
   label: string;
   /** Modal sheets make the rest of the chrome inert (menu, help; every sheet on phones). */
@@ -61,7 +61,7 @@ export interface SheetFrame {
 const FOCUSABLE = 'button:not([disabled]):not([tabindex="-1"]), [href], input, [tabindex="0"]';
 
 /** Focusable, visible descendants in DOM order. */
-export function focusables(root: HTMLElement): HTMLElement[] {
+function focusables(root: HTMLElement): HTMLElement[] {
   const out: HTMLElement[] = [];
   root.querySelectorAll<HTMLElement>(FOCUSABLE).forEach(el => {
     if (el.closest('[hidden]') || el.closest('.is-off')) return;
@@ -264,7 +264,7 @@ export function createSheetFrame(ctx: UICtx, opts: FrameOpts): SheetFrame {
 
 // ============================================================================ tiles (pure model)
 
-export interface TileSpec {
+interface TileSpec {
   key: string;
   label: string;
   /** Accessible name (label plus state). */
@@ -391,7 +391,7 @@ const SHEET_LABEL: Record<ChipKind, string> = { stroke: 'Stroke', color: 'Color'
 
 // ============================================================================ tile sheet
 
-export interface TileSheet {
+interface TileSheet {
   readonly id: SheetId;
   readonly frame: SheetFrame;
   update(s: AppState, prev: AppState | null, force: boolean): void;

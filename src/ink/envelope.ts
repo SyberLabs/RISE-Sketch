@@ -22,7 +22,7 @@ import {
 } from './signals';
 
 /** Width envelope of one stroke. */
-export interface Envelope {
+interface Envelope {
   readonly Te: number; readonly Tx: number;   // sp
   readonly seated: boolean; readonly closed: boolean;
   /** Causal entry factor E_in(s). */
@@ -45,13 +45,13 @@ export interface InkEnvelope extends Envelope {
 }
 
 /** Seated stop: below this exit v_n … */
-export const SEATED_VN = 0.15;
+const SEATED_VN = 0.15;
 /** … after at least this much end dwell (ms), the stroke ends seated. */
-export const SEATED_DWELL_MS = 60;
+const SEATED_DWELL_MS = 60;
 /** Seated bulb: the last 3 sp widen ×1.12 (with a 3 sp ramp in). */
-export const SEATED_BULB = 0.12;
+const SEATED_BULB = 0.12;
 /** Pen ramp-down: real pressure below this, 30 ms before lift, halves Tx. */
-export const RAMP_P = 0.35;
+const RAMP_P = 0.35;
 const RAMP_LOOKBACK_MS = 30;
 
 const isClosed = (r: RecipeView): boolean => ('closing' in r ? r.closing : r.closed);
@@ -131,7 +131,7 @@ export function finalEnvelope(r: RecipeView, sp: Spine): InkEnvelope {
 /** Closure radius r_c = max(10 sp, 0.06·len). */
 export const closureRadius = (len: number): number => Math.max(10, 0.06 * len);
 /** Net turning a loop needs: 300°. */
-export const CLOSURE_TURN = (300 * PI) / 180;
+const CLOSURE_TURN = (300 * PI) / 180;
 
 /** Arc (sp) of the seam weld: the last 4% of the loop, at least 2·gap and 6 sp, at most 50 sp and half the loop. */
 export function weldWidth(len: number, gapSp: number): number {
@@ -139,7 +139,7 @@ export function weldWidth(len: number, gapSp: number): number {
 }
 
 /** sp per doc unit of a spine: InkSpine carries z; otherwise estimate from arc vs chord. */
-export function spineZ(sp: Spine): number {
+function spineZ(sp: Spine): number {
   const z = (sp as Partial<InkSpine>).z;
   if (typeof z === 'number' && z > 0) return z;
   let arc = 0, chord = 0;

@@ -97,7 +97,7 @@ export const strandSine = (m: number, phi: number): number => dsin(phi + (m * TA
 export const underA = (m: number): number => (m + 2) % 3;
 
 /** Braid period at arc s (sp). */
-export function periodOf(cx: FormCx, s: number): number {
+function periodOf(cx: FormCx, s: number): number {
   const sp = cx.sp, at = cx.at;
   return periodFor(at.mean(sp.w, s, WIN) * cx.z, at.mean(sp.vn, s, WIN), at.at(sp.c, s));
 }

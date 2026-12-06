@@ -65,7 +65,7 @@ export const DIM = 0.45;
 export const DIM_MS = 160;
 
 /** True when CSS `mix-blend-mode: plus-lighter` is available (else the blit fallback is used). */
-export function supportsPlusLighter(): boolean {
+function supportsPlusLighter(): boolean {
   try {
     return typeof CSS !== 'undefined' && typeof CSS.supports === 'function' && CSS.supports('mix-blend-mode', 'plus-lighter');
   } catch {

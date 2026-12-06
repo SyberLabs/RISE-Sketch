@@ -140,7 +140,7 @@ describe('live view', () => {
     const L = ic.spine().L;
     fd.setPools([L - 20, 1.5]); ic.regrow(L - 68, L + 12);
     let replaced = 0;
-    ic.drainSettled((p, rep) => { if (rep >= 0) { expect(ids.has(rep)).toBe(true); replaced++; } });
+    ic.drainSettled((_p, rep) => { if (rep >= 0) { expect(ids.has(rep)).toBe(true); replaced++; } });
     expect(replaced).toBeGreaterThan(0);
   });
 

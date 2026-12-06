@@ -9,7 +9,7 @@ import { zoomPct } from './dock';
 import { icon } from './icons';
 import type { UICtx } from './index';
 
-export interface ViewModel {
+interface ViewModel {
   /** Zoom text ("140%"), or null at 100 %. */
   text: string | null;
   /** Screen angle (radians) of the lost-ink arrow, or null when ink is in view. */

@@ -7,7 +7,7 @@ import type { AABB, Cooked, StrokeId, StrokeRecipe } from '../src/core/types';
 import type { AddHint, Drawable, Rect, TileDraw, TileSource } from '../src/render/tiles';
 import { TILE_PX } from '../src/render/tiles';
 
-export const CELL = 8;
+const CELL = 8;
 export const NC = TILE_PX / CELL;
 
 const EMPTY: Rect = { x0: 0, y0: 0, x1: 0, y1: 0 };
@@ -91,12 +91,12 @@ export class FakeCanvas {
 }
 
 /** A minimal stroke: one doc-space box, whether it is cooked, in the document, held. */
-export interface FakeStroke { id: string; box: AABB; cooked: boolean; inDoc: boolean; held: boolean }
+interface FakeStroke { id: string; box: AABB; cooked: boolean; inDoc: boolean; held: boolean }
 
-export function recipeOf(id: string): StrokeRecipe {
+function recipeOf(id: string): StrokeRecipe {
   return { id, origin: [0, 0], geomRev: 0, colorRev: 0 } as unknown as StrokeRecipe;
 }
-export function cookedOf(box: AABB): Cooked {
+function cookedOf(box: AABB): Cooked {
   return { inkBox: box, box: Float32Array.of(box.x0, box.y0, box.x1, box.y1), nPolys: 1 } as unknown as Cooked;
 }
 

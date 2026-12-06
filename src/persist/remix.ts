@@ -92,7 +92,7 @@ export function quantize(r: StrokeRecipe, g: Grid = TIERS[0]): StrokeRecipe | nu
 }
 
 /** Whether a rounded recipe still looks like the original (app/remix.ts cooks both and compares). */
-export type LooksSame = (original: StrokeRecipe, rounded: StrokeRecipe) => boolean;
+type LooksSame = (original: StrokeRecipe, rounded: StrokeRecipe) => boolean;
 
 /**
  * What a remix carries of one recipe: the coarsest rounding that still looks the same, else the

@@ -47,7 +47,7 @@ import { smoothstep } from '../core/num';
 import { RTree } from './rtree';
 import { placedSamples } from '../ink/symmetry';
 
-export interface Occupancy {
+interface Occupancy {
   add(r: StrokeRecipe): void; remove(r: StrokeRecipe): void; clear(): void;
   /** Crowding c in [0, 1] at absolute doc (x, y) for a stroke drawn at zoom z. */
   crowding(x: number, y: number, z: number): number;
@@ -82,16 +82,16 @@ export interface OccupancyGrid extends Occupancy {
 }
 
 /** Target cell size, sp. */
-export const CELL_SP = 8;
+const CELL_SP = 8;
 /** Levels a stroke counts in on each side of its own level. */
-export const LEVEL_SPREAD = 2;
+const LEVEL_SPREAD = 2;
 /** Capsule width as a fraction of nib size (no cook needed). */
-export const WIDTH_FACTOR = 0.7;
-export const CROWD_R_SP = 48;
-export const SIDE_R_SP = 16;
-export const SIDE_OFF_SP = 24;
+const WIDTH_FACTOR = 0.7;
+const CROWD_R_SP = 48;
+const SIDE_R_SP = 16;
+const SIDE_OFF_SP = 24;
 /** log2 of the block side in cells (32). */
-export const BLOCK_SHIFT = 5;
+const BLOCK_SHIFT = 5;
 const BLOCK = 1 << BLOCK_SHIFT;
 /** Fixed-point units per fully covered cell. */
 const Q = 65536;

@@ -13,10 +13,10 @@ import { synthCooked } from './render-core.fixtures';
 
 // ---------------------------------------------------------------------------- event log
 
-export interface Ev { el: FakeEl | null; op: string; args: unknown[] }
+interface Ev { el: FakeEl | null; op: string; args: unknown[] }
 /** Every recorded context call and fake-live call, in order. */
 export const events: Ev[] = [];
-export const mark = (op: string, ...args: unknown[]): void => { events.push({ el: null, op, args }); };
+const mark = (op: string, ...args: unknown[]): void => { events.push({ el: null, op, args }); };
 
 // ---------------------------------------------------------------------------- elements
 
@@ -72,7 +72,7 @@ export class FakeEl {
 }
 
 /** A recording 2D context: every method call is logged; gradients and patterns are stubs. */
-export class FakeCtx {
+class FakeCtx {
   [k: string]: unknown;
   constructor(readonly canvas: FakeEl) {
     return new Proxy(this, {
@@ -92,7 +92,7 @@ export class FakeCtx {
 interface Timer { id: number; at: number; fn: () => void }
 
 /** Manual clock and timers (window.setTimeout); `advance` fires due timers in order. */
-export class FakeTime {
+class FakeTime {
   now = 1000;
   private q: Timer[] = [];
   private next = 1e9;

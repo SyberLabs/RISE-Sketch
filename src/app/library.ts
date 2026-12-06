@@ -29,7 +29,7 @@ import { count } from './counters';
 import { VERSION } from './version';
 
 /** Recent lists at most this many documents (DESIGN §4). */
-export const RECENT_MAX = 12;
+const RECENT_MAX = 12;
 
 export class Library {
   private readonly thumbs = new Map<string, string>();

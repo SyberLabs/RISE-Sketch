@@ -31,7 +31,7 @@ import type { CanvasLedgerExt } from './ledger';
 /** Point budget of a tile / chip cook (DESIGN §3.4). */
 export const TILE_MAX_PTS = 2500;
 /** Last-stroke use rule (DESIGN §3.4). */
-export const USE_MIN_L = 40, USE_MAX_L = 2000, USE_MAX_ASPECT = 4;
+const USE_MIN_L = 40, USE_MAX_L = 2000, USE_MAX_ASPECT = 4;
 /** Chip strokes are cooked this much larger than shown (short tapers relative to the curve). */
 const CHIP_UP = 2.5;
 /** Cached rasters / geometries. */
@@ -40,7 +40,7 @@ const RASTER_CACHE = 40, GEOM_CACHE = 32;
 const THUMB_BUDGET_MS = 40;
 const THUMB_STROKE_PTS = 900;
 
-export interface GlyphsDeps {
+interface GlyphsDeps {
   /** The current scene (thumbnails reuse cached geometry of strokes it holds). */
   scene?: () => Scene | null;
   ledger?: CanvasLedgerExt;
@@ -50,7 +50,7 @@ export interface GlyphsDeps {
 }
 
 /** Glyphs plus cache control. */
-export interface GlyphsImpl extends Glyphs {
+interface GlyphsImpl extends Glyphs {
   /** Drop every cached raster and geometry. */
   clear(): void;
   readonly cached: { rasters: number; geoms: number };

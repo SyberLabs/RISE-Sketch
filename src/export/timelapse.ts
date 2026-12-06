@@ -44,25 +44,25 @@ export const WIDTH = 1080, PORTRAIT_H = 1350, VERTICAL_H = 1920;
  */
 export const SAFE_TOP = 240, SAFE_BOTTOM = 520, SAFE_SIDE = 60;
 /** A drawing at least this much taller than wide gets the portrait frame. */
-export const PORTRAIT_ASPECT = 1.12;
+const PORTRAIT_ASPECT = 1.12;
 /** Margin around the content, as a fraction of its long edge. */
-export const MARGIN = 0.1;
+const MARGIN = 0.1;
 /** Never magnify a drawing past this multiple of the zoom it was drawn at. */
-export const MAX_MAGNIFY = 3;
+const MAX_MAGNIFY = 3;
 /** Playback length bounds and the preferred speed (ms, ×). */
 export const PLAY_MIN_MS = 5000, PLAY_MAX_MS = 10000, PREFERRED_SPEED = 1.5, MIN_SPEED = 0.5;
 /** The finished piece holds this long; anything still growing at MAX_MS − HOLD_MS fast-forwards. */
-export const HOLD_MS = 1000, MAX_MS = 12000;
+const HOLD_MS = 1000, MAX_MS = 12000;
 /** Frame 0 is the finished piece; it dissolves into the replay over this long. */
-export const OPEN_MS = 600;
+const OPEN_MS = 600;
 /** Night: as the last growth ends, the bloom swells by this much of its weight and settles. */
 const PULSE_MS = 900, PULSE = 0.8;
-export const FPS = 30;
+const FPS = 30;
 /** A keyframe every this many frames (2 s): scrubbing and upload transcoders stay quick. */
 const GOP = 60;
 /** Bitrate: fine ink lines over a grained ground need room. */
-export const BITS_PER_SECOND = 12_000_000;
-export const WORDMARK = 'sketch.syberlabs.io';
+const BITS_PER_SECOND = 12_000_000;
+const WORDMARK = 'sketch.syberlabs.io';
 /** Wordmark size and inset as fractions of the width: 37 px of 1080, about 13 pt on a phone. */
 const MARK_SIZE = 0.034, MARK_PAD = 0.04;
 /** WebCodecs: main-thread time spent rendering and encoding per rAF, and the encode queue cap. */
@@ -83,7 +83,7 @@ export function timelapseSpeed(t: number): number {
   return Math.max(MIN_SPEED, t / play);
 }
 
-export interface TimelapseFrame {
+interface TimelapseFrame {
   box: AABB; pxPerDoc: number; width: number; height: number;
   /** The area (px) the content is centred in: the whole frame, or the vertical frame's safe zone. */
   fit: AABB;
@@ -129,7 +129,7 @@ function encoderConfig(codec: string, width: number, height: number): VideoEncod
 
 export interface TimelapseItem { r: StrokeRecipe; c: Cooked }
 
-export interface TimelapsePlan {
+interface TimelapsePlan {
   /** Start of each item on the replay clock (ms), from app/replay timeline(rs, timelapseSpeed). */
   starts: Float64Array;
   /** End of the last pen stroke on the same clock: the length before any growth that follows it. */
@@ -138,7 +138,7 @@ export interface TimelapsePlan {
   k: number;
 }
 
-export interface TimelapseOptions {
+interface TimelapseOptions {
   ground: Ground;
   /** Bounds of every item's ink (doc). */
   content: AABB;

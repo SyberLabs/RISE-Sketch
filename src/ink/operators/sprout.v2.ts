@@ -56,7 +56,7 @@ import { RADIAL_ID } from './line.v1';
 
 const DEG = PI / 180;
 /** Template ids. */
-export const FERN = 0, CORAL = 1, BUSH = 2;
+const FERN = 0, CORAL = 1, BUSH = 2;
 /** Segments per branch and child specs per template: [node, turn multiple] pairs. */
 const SEGS = [3, 2, 2];
 const KIDS: readonly (readonly number[])[] = [

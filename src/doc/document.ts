@@ -35,13 +35,13 @@ export function newMeta(now: number, docSeed: number, id: string): DocMeta {
 }
 
 /** Optional construction parameters (an injectable clock for ids and `updated`). */
-export interface DocOptions {
+interface DocOptions {
   /** Wall clock in ms (default Date.now). Feeds stroke ids and `meta.updated` only. */
   now?: () => number;
 }
 
 /** Doc plus a few read-only extras used by persistence and tests. */
-export interface DocInternal extends Doc {
+interface DocInternal extends Doc {
   /** Number of change listeners (tests / leak checks). */
   readonly listeners: number;
 }
@@ -344,12 +344,6 @@ export function createDoc(meta: DocMeta, strokes?: readonly StrokeRecipe[], opts
     },
   };
   return doc;
-}
-
-/** Structural snapshot of a document for equality checks (tests, debugging). Counters excluded. */
-export function docState(d: Doc): { title: string; ids: StrokeId[]; recipes: readonly StrokeRecipe[] } {
-  const recipes = d.ordered();
-  return { title: d.meta.title, ids: recipes.map(r => r.id), recipes };
 }
 
 /** Deep copy of plain metadata (counters and camera are fresh objects). */

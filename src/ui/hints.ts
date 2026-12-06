@@ -31,7 +31,7 @@ export function defaultHintText(id: HintId, s: Pick<AppState, 'isTouch' | 'penMo
   }
 }
 
-export interface Hints {
+interface Hints {
   show(id: HintId, text: string | null, at: { x: number; y: number } | null): void;
   hide(id: HintId): void;
   pulse(target: 'form' | 'stroke' | 'color'): void;

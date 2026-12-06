@@ -41,7 +41,7 @@ import { toneOf, glow } from './types';
 import { RADIAL_ID } from './line.v1';
 
 /** Point budget of a crystal. */
-export const ECHO_BUDGET = 32000;
+const ECHO_BUDGET = 32000;
 /** Growth-ratio cap. */
 const RATIO_CAP = 40;
 /** Generator vertex range. */
@@ -49,7 +49,7 @@ const VMIN = 4, VMAX = 12;
 /** Points per crystal poly (chunks share their joint point). */
 const CHUNK = 256;
 /** Ghost: uniform generator vertices, depth cap and alpha. */
-export const GHOST_V = 8, GHOST_DEPTH = 3, GHOST_ALPHA = 0.3;
+const GHOST_V = 8, GHOST_DEPTH = 3, GHOST_ALPHA = 0.3;
 /** Shorter chords (sp) on open strokes fall back to Line. */
 export const MIN_CHORD = 12;
 const DMAX = 5;
@@ -219,8 +219,8 @@ export function chordSp(sp: Spine, hi: number, z: number): number {
 let cA: Float64Array = new Float64Array(64), cB: Float64Array = new Float64Array(64);
 let fA: Float64Array = new Float64Array(64), fB: Float64Array = new Float64Array(64);
 /** Crystal vertices (interleaved) and fold-out sources of the last build. */
-export let crystalXY: Float64Array = new Float64Array(64);
-export let crystalFrom: Float64Array = new Float64Array(64);
+let crystalXY: Float64Array = new Float64Array(64);
+let crystalFrom: Float64Array = new Float64Array(64);
 
 /**
  * Build the crystal polyline at depth d (clamped to [0, plan.N]) into crystalXY, and the
@@ -276,7 +276,7 @@ export function buildCrystal(plan: Plan, d: number): number {
 let cw: Float64Array = new Float64Array(64), cu: Float64Array = new Float64Array(64);
 
 /** Pressure along the crystal at normalised arc u. */
-export interface PressureAlong { p(u: number): number }
+interface PressureAlong { p(u: number): number }
 /** Pressure of the spine at arc s0 + u·len (reusable, no closure per call). */
 export class SpinePressure implements PressureAlong {
   at: Sampler | null = null; s0 = 0; len = 0;
@@ -284,7 +284,7 @@ export class SpinePressure implements PressureAlong {
   p(u: number): number { const a = this.at!; return a.at(a.sp.p, this.s0 + u * this.len); }
 }
 /** A constant pressure. */
-export class ConstPressure implements PressureAlong {
+class ConstPressure implements PressureAlong {
   v = 0;
   set(v: number): this { this.v = v; return this; }
   p(): number { return this.v; }

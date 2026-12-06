@@ -9,7 +9,7 @@ import type { UICtx } from './index';
 import { createRecent } from './recent';
 import { createSheetFrame, type SheetFrame } from './sheet';
 
-export interface MenuItemSpec {
+interface MenuItemSpec {
   key: 'new' | 'open' | 'save' | 'export' | 'timelapse' | 'remix' | 'recent' | 'replay' | 'help';
   label: string;
   icon: IconName;
@@ -38,7 +38,7 @@ export function menuItems(s: AppState): MenuItemSpec[] {
   ];
 }
 
-export interface Menu {
+interface Menu {
   readonly frame: SheetFrame;
   update(s: AppState, prev: AppState | null, force: boolean): void;
   dispose(): void;

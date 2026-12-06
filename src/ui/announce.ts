@@ -9,7 +9,7 @@
  */
 
 /** Timer seam so the throttle is unit-testable without a DOM or real time. */
-export interface AnnounceTimers {
+interface AnnounceTimers {
   now(): number;
   set(fn: () => void, ms: number): number;
   clear(id: number): void;

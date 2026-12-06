@@ -21,10 +21,10 @@ export const ALPHA_LEVELS: readonly number[] = [1 / 8, 2 / 8, 3 / 8, 4 / 8, 5 / 
  * hot ink. drawCooked's keys are relative to the ground's alphaMax × alphaScale, so they may exceed
  * 1 when alphaScale < 1; the caller clamps the final fill alpha.
  */
-export const EXACT_BASE = 16;
+const EXACT_BASE = 16;
 const EXACT_Q = 1024;
 /** Largest alpha an exact key can carry. */
-export const EXACT_MAX = 4;
+const EXACT_MAX = 4;
 
 /** Bucket key of an alpha (index into ALPHA_LEVELS), or −1 when it is invisible (< 1/192). */
 export function alphaBucket(a: number): number {

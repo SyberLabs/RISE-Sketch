@@ -9,7 +9,7 @@ import type { AABB, Camera } from '../core/types';
 
 export const MIN_SCALE = 0.05, MAX_SCALE = 32;
 /** Zoom detents (DESIGN §5): a pinch ending within ±8 % of one snaps to it. */
-export const DETENTS: readonly number[] = [0.25, 0.5, 1, 2, 4];
+const DETENTS: readonly number[] = [0.25, 0.5, 1, 2, 4];
 const DETENT_TOL = 0.08;
 
 /** Clamp a scale to [MIN_SCALE, MAX_SCALE] (NaN → 1). */

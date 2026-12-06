@@ -9,7 +9,7 @@ import type { UICtx } from './index';
 
 export const RECENT_MAX = 12;
 
-export type WhenCategory = 'today' | 'yesterday' | 'week' | 'year' | 'older';
+type WhenCategory = 'today' | 'yesterday' | 'week' | 'year' | 'older';
 
 const DAY = 86400000;
 function startOfDay(ms: number): number {
@@ -46,7 +46,7 @@ export function strokeCount(n: number): string {
   return k === 1 ? '1 stroke' : `${k} strokes`;
 }
 
-export interface RecentView {
+interface RecentView {
   readonly el: HTMLElement;
   update(docs: readonly RecentDoc[], force: boolean): void;
   /** Focus the first row (or Back when the list is empty). */

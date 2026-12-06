@@ -26,7 +26,7 @@ export function deviceOf(pointerType: string): Device {
 }
 
 export type PenEventKind = 'down' | 'move' | 'hover' | 'up' | 'leave' | 'cancel';
-export type PalmVerdict = 'radius' | 'hover' | 'penDown' | 'afterPen' | null;
+type PalmVerdict = 'radius' | 'hover' | 'penDown' | 'afterPen' | null;
 
 /**
  * Pen mode as a pure state machine.

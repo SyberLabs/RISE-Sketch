@@ -26,7 +26,7 @@ const MIX = 0.6;
 /** Bloom resolution relative to the viewport's device px. */
 export const SCALE = 0.25;
 
-export interface BloomView { cam: Camera; cssW: number; cssH: number; dpr: number }
+interface BloomView { cam: Camera; cssW: number; cssH: number; dpr: number }
 
 export interface Bloom {
   /** Viewport changed: buffers are resized and their content dropped. */

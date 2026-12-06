@@ -20,7 +20,7 @@ import { orbit } from './orbit.v1';
 import { ripple as ripple2 } from './ripple.v2';
 
 /** UI / tool metadata of a Form. */
-export interface FormMeta { id: FormId; name: string; dMax: number; baseDefault: number; locality: 'local' | 'global'; p0: boolean }
+interface FormMeta { id: FormId; name: string; dMax: number; baseDefault: number; locality: 'local' | 'global'; p0: boolean }
 
 /**
  * The Forms. Craze, Plume, Caustic, Burin, Plait and Orbit were promoted from the forms lab

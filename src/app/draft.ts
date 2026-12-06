@@ -42,7 +42,7 @@ import type { View } from './view';
 import { sameCustom } from './tool';
 
 /** Auto-split threshold (DESIGN §7.4 step 5). */
-export const MAX_STATIONS = 6000;
+const MAX_STATIONS = 6000;
 /** C / CS are read from the occupancy grid at most once per this much travel (sp). */
 const C_STEP = 2.4;
 /** A continuation ignores the occupancy grid this far past the seam (it would see its own first piece). */
@@ -62,7 +62,7 @@ function ensureRows(b: SampleBuf | PoolBuf, rows: number, stride: number): void 
 }
 
 /** What the lifecycle tells the controller. */
-export interface DraftEvents {
+interface DraftEvents {
   /** A stroke (or the last piece of a split one) entered the document. */
   committed(r: StrokeRecipe, rose: number): void;
 }

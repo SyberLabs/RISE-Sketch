@@ -20,7 +20,7 @@ import type { Calib, ColorStyle, Command, FormStyle, LCh, Mat2x3, StrokeId, Stro
 /** Fields a caller supplies to `freezeRecipe` (everything except the revs). */
 export type RecipeFields = Omit<StrokeRecipe, 'geomRev' | 'colorRev'>;
 /** Fields `patchRecipe` may change. */
-export type RecipePatch = Partial<Omit<StrokeRecipe, 'id' | 'geomRev' | 'colorRev'>>;
+type RecipePatch = Partial<Omit<StrokeRecipe, 'id' | 'geomRev' | 'colorRev'>>;
 
 let revClock = 0;
 

@@ -40,16 +40,16 @@ import { conservativeBox } from '../scene/query';
 import { endFrame, rstats } from './stats';
 
 /** Camera settle delay before missing tiles render (DESIGN §6.9). */
-export const SETTLE_MS = 150;
+const SETTLE_MS = 150;
 /** Strokes at most animated by un-grow / grow / morph; larger sets use a fade or no animation. */
-export const MAX_ANIM_STROKES = 24;
+const MAX_ANIM_STROKES = 24;
 /** Lift cap (DESIGN §3.4, §9 rule 10). */
-export const LIFT_MAX_STROKES = 200;
-export const LIFT_MAX_POINTS = 2_000_000;
+const LIFT_MAX_STROKES = 200;
+const LIFT_MAX_POINTS = 2_000_000;
 /** Base fade for New / Open and large removals (DESIGN §3.2). */
-export const RESET_FADE_MS = 200;
+const RESET_FADE_MS = 200;
 /** Ground swap cross-fade (DESIGN §3.5). */
-export const GROUND_FADE_MS = 400;
+const GROUND_FADE_MS = 400;
 /** A ground swap waits at most this long for the new ground's visible tiles before fading. */
 const GROUND_WAIT_MS = 250;
 /** Safety net: a live hold that never bakes is released after this long. */
@@ -98,7 +98,7 @@ interface SceneExtras {
 }
 
 /** Construction extras (all optional): shared ledger, injected live/overlay factories, clock. */
-export interface RendererOptions extends RendererDeps {
+interface RendererOptions extends RendererDeps {
   ledger?: CanvasLedgerExt;
   liveFactory?: (host: LiveHost) => LiveLayerInternal;
   overlayFactory?: (host: OverlayHost) => OverlayInternal;

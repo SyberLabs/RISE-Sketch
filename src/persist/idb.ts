@@ -21,8 +21,8 @@ import { freshRev, restoreRecipe } from '../doc/commands';
 import type { RecipeFields } from '../doc/commands';
 import { cloneMeta } from '../doc/document';
 
-export const DB_NAME = 'rise';
-export const DB_VERSION = 1;
+const DB_NAME = 'rise';
+const DB_VERSION = 1;
 const DOCS = 'docs', STROKES = 'strokes', SNAPS = 'snaps', THUMBS = 'thumbs';
 const OPEN_TIMEOUT_MS = 4000;
 

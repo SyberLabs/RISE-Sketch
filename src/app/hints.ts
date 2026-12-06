@@ -25,13 +25,13 @@ import type { Runtime } from './runtime';
 import type { View } from './view';
 
 /** The first-run hint for a visitor who arrived on a remix link, shown when its replay ends. */
-export const REMIX_DRAW_TEXT = 'Draw on it. It grows.';
+const REMIX_DRAW_TEXT = 'Draw on it. It grows.';
 /** The Form chip pulses this long after the first stroke (ms). */
-export const FORM_HINT_DELAY_MS = 1200;
+const FORM_HINT_DELAY_MS = 1200;
 /** The rise hint appears at this stroke when nothing has risen. */
-export const RISE_HINT_AT = 5;
+const RISE_HINT_AT = 5;
 /** The nav hint appears after this many strokes at the latest. */
-export const NAV_HINT_AT = 10;
+const NAV_HINT_AT = 10;
 /** The share hint needs this many strokes in the drawing… */
 export const SHARE_HINT_AT = 6;
 /** …and this long without a new stroke (ms). Longer than a hint lives, so one shown at the last

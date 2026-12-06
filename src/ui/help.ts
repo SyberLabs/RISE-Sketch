@@ -39,7 +39,7 @@ export function keyLabel(code: string, map?: ReadonlyMap<string, string> | null)
 }
 
 /** One row: keys (rendered as keycaps) or, when `plain`, gesture names (rendered as words). */
-export interface HelpRow { keys: readonly string[]; action: string; plain?: boolean }
+interface HelpRow { keys: readonly string[]; action: string; plain?: boolean }
 
 /** The key map (DESIGN §5) as display rows, labelled for the platform and layout. Pure. */
 export function keyRows(isMac: boolean, L: (code: string) => string): HelpRow[] {
@@ -109,7 +109,7 @@ const DRAWING: readonly HelpRow[] = [
 type LayoutMap = ReadonlyMap<string, string>;
 interface KeyboardWithLayout { getLayoutMap?: () => Promise<LayoutMap> }
 
-export interface Help {
+interface Help {
   readonly frame: SheetFrame;
   update(s: AppState, prev: AppState | null, force: boolean): void;
   dispose(): void;

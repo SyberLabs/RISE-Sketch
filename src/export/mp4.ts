@@ -11,7 +11,7 @@
 
 export interface Mp4Sample { data: Uint8Array; key: boolean; /** presentation time, µs */ pts: number }
 
-export interface Mp4Video {
+interface Mp4Video {
   width: number;
   height: number;
   fps: number;

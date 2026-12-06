@@ -69,7 +69,7 @@ export function jobPrio(p: Priority): JobPrio {
   }
 }
 
-export interface KitchenDeps {
+interface KitchenDeps {
   cook: CookFn;
   jobs: Jobs;
   /** Ask the frame loop for a rAF (the jobs run inside frames). */

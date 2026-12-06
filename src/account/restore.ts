@@ -1,6 +1,6 @@
 import { AccountError, loadDrawing } from './service';
 import type { parseDoc } from '../doc/serialize';
-export interface RestoreBoundary {
+interface RestoreBoundary {
   isCurrent(): boolean;
   flush(): Promise<void>;
   autosaveOk(): boolean;

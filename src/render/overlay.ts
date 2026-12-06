@@ -53,7 +53,7 @@ const TRACE_BUDGET = 400_000;
 const TAU = 6.283185307179586;
 
 /** Copy of a predicted path after the caps: interleaved CSS px. */
-export interface CappedPath { n: number; xy: Float64Array }
+interface CappedPath { n: number; xy: Float64Array }
 
 /**
  * Cap a predicted tail: every real (non-predicted) sample is kept; predicted samples follow

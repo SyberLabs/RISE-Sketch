@@ -34,7 +34,7 @@ export function deviceClass(): DeviceClass {
   return 'desktop';
 }
 
-export interface CanvasLedger {
+interface CanvasLedger {
   alloc(w: number, h: number, tag: string): HTMLCanvasElement | null;  // evicts via onPressure and retries once
   resize(c: HTMLCanvasElement, w: number, h: number): boolean;
   free(c: HTMLCanvasElement): void;                                    // sets width = height = 0

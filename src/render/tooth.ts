@@ -43,7 +43,7 @@ const DPAD = 2;
 const OCTAVES = 2, FINE_WEIGHT = 0.3;
 
 /** A draw call's batches (a Batcher plan; hairline batches are left to the caller) and how to draw them. */
-export interface ToothPlan {
+interface ToothPlan {
   plan: Batcher['plan'];
   /** Batch b's alpha is min(plan.alpha[b]·aMul, aCap). */
   aMul: number; aCap: number;

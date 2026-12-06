@@ -144,7 +144,7 @@ function lineTrunk(cx: FormCx, i0: number, i1: number, T: TrunkPts): void {
   const dMax = line.dMax;
   if (cx.depth.base <= 0 && cx.depth.maxPool() <= 0) { stationTrunk(cx, i0, i1, 1, T); return; }
   for (let k = 1; k <= LEVELS; k++) nodeI[k] = NaN;
-  const sp = cx.sp, r = cx.r, z = cx.z, nib = r.stroke.nib, dev = r.device, chisel = nib === 'chisel';
+  const sp = cx.sp, r = cx.r, z = cx.z, nib = r.stroke.nib, chisel = nib === 'chisel';
   const S = sp.s;
   for (let i = i0; i <= i1; i++) {
     // the station itself
@@ -152,7 +152,7 @@ function lineTrunk(cx: FormCx, i0: number, i1: number, T: TrunkPts): void {
     const offS = offsetAt(cx, si, dMax) * pinAt(cx, si) / z;
     const angI = chisel ? chiselAngle(sp.alt[i], sp.az[i]) - r.rot : 0;
     T.push(sp.x[i] + sp.nx[i] * offS, sp.y[i] + sp.ny[i] * offS, sp.w[i] * cx.trunkE(si),
-      sp.nx[i], sp.ny[i], drySplit(nib, sp.vn[i], sp.p[i], dev), angI, si, toneOf(sp.p[i], 0));
+      sp.nx[i], sp.ny[i], drySplit(nib, sp.vn[i], sp.p[i]), angI, si, toneOf(sp.p[i], 0));
     if (i === i1) break;
     // lattice points strictly inside (s_i, s_{i+1})
     const sj = S[i + 1];
@@ -173,7 +173,7 @@ function lineTrunk(cx: FormCx, i0: number, i1: number, T: TrunkPts): void {
       const off = offsetAt(cx, s, dMax) * pinAt(cx, s) / z;
       const w = (sp.w[i] + (sp.w[i + 1] - sp.w[i]) * t) * cx.trunkE(s);
       const vn = sp.vn[i] + (sp.vn[i + 1] - sp.vn[i]) * t, p = sp.p[i] + (sp.p[i + 1] - sp.p[i]) * t;
-      T.push(bx + tv[0] * off, by + tv[1] * off, w, tv[0], tv[1], drySplit(nib, vn, p, dev),
+      T.push(bx + tv[0] * off, by + tv[1] * off, w, tv[0], tv[1], drySplit(nib, vn, p),
         chisel ? lerpEdge(angI, angJ, t) : 0, s, tone);
     }
   }

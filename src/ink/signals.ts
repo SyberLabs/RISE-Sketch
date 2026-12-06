@@ -11,7 +11,7 @@ import { angleDiff, clamp } from '../core/num';
 import { datan2 } from '../core/det';
 
 /** Sample rows (S.STRIDE) and their count. */
-export interface Rows { data: Float32Array; n: number }
+interface Rows { data: Float32Array; n: number }
 
 /** The sample rows of a recipe or a draft (draft rows grow in place). */
 export function rowsOf(r: RecipeView): Rows {
@@ -105,7 +105,7 @@ export function rawPressureAt(d: Float32Array, n: number, q: number, fallback: n
 }
 
 /** Index of the last row with t ≤ time (binary search; -1 if none). */
-export function rowAtTime(d: Float32Array, n: number, time: number): number {
+function rowAtTime(d: Float32Array, n: number, time: number): number {
   let lo = 0, hi = n - 1, r = -1;
   while (lo <= hi) {
     const m = (lo + hi) >> 1;
@@ -131,7 +131,7 @@ export function qAtTime(d: Float32Array, n: number, time: number): number {
  * counts sensor noise once rather than once per sample. 0 with fewer than two rows or
  * no elapsed time.
  */
-export function windowSpeed(d: Float32Array, n: number, z: number, tA: number, tB: number, chord = false): number {
+function windowSpeed(d: Float32Array, n: number, z: number, tA: number, tB: number, chord = false): number {
   let first = -1, last = -1, len = 0, px = 0, py = 0, fx = 0, fy = 0;
   for (let i = Math.max(0, rowAtTime(d, n, tA)); i < n; i++) {
     if (!rowOk(d, i)) continue;
@@ -150,7 +150,7 @@ export function windowSpeed(d: Float32Array, n: number, z: number, tA: number, t
 }
 
 /** Window (ms) over which entry and exit speeds are measured. */
-export const END_WINDOW_MS = 40;
+const END_WINDOW_MS = 40;
 
 /** v_entry: mean speed over the first 40 ms of intact rows (sp/ms). */
 export function entrySpeed(d: Float32Array, n: number, z: number): number {
@@ -220,9 +220,9 @@ export function endDwell(d: Float32Array, n: number, z: number, radius: number):
 // ============================================================================ stations
 
 /** Central-difference speed window: v uses stations i ± k with T[i+k] − T[i−k] ≥ 8 ms. */
-export const SPEED_WINDOW_MS = 8;
+const SPEED_WINDOW_MS = 8;
 /** Largest k tried (±9.6 sp of stations). */
-export const SPEED_KMAX = 4;
+const SPEED_KMAX = 4;
 
 /**
  * Speed window at station i over stations [0, last]: the smallest k ≤ 4 with

@@ -58,15 +58,15 @@ export const HOLD: Record<Device, { still: number; move: number; pre: number; po
   touch: { still: 4, move: 8, pre: 350, pool: 600, gate: false },
 };
 /** Trailing window of the still test (ms). */
-export const STILL_WINDOW_MS = 120;
+const STILL_WINDOW_MS = 120;
 /** Lift guard: pools are taken as they stood this long before lift (ms). */
 export const LIFT_GUARD_MS = 60;
 /** A hold before this much travel blooms at s = 0 (sp). */
-export const BLOOM_TRAVEL = 6;
+const BLOOM_TRAVEL = 6;
 /** Pen pressure gate: rise needs p ≥ 0.8·p₀; Settle below 0.5·p₀; pause between. */
-export const RISE_GATE = 0.8, SETTLE_GATE = 0.5;
+const RISE_GATE = 0.8, SETTLE_GATE = 0.5;
 /** Settle drain rate, levels per second. */
-export const SETTLE_RATE = 0.8;
+const SETTLE_RATE = 0.8;
 /** Pooling rate, levels per second: 0.9 + 1.6·p. */
 export const poolRate = (p: number): number => 0.9 + 1.6 * clamp01(p);
 

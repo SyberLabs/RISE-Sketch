@@ -9,8 +9,8 @@ import { icon } from './icons';
 import type { UICtx } from './index';
 
 /** Screen-space selection bounds (CSS px). Not in the frozen AppState: optional extension. */
-export interface SelectionRect { x: number; y: number; w: number; h: number }
-export type AppStateWithRect = AppState & { selectionRect?: SelectionRect | null };
+interface SelectionRect { x: number; y: number; w: number; h: number }
+type AppStateWithRect = AppState & { selectionRect?: SelectionRect | null };
 
 /** Accessible name of Delete for `n` selected strokes. */
 export function deleteLabel(n: number): string {

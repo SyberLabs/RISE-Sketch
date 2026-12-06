@@ -9,7 +9,7 @@ export type IconName =
   | 'plus' | 'open' | 'save' | 'image' | 'clock' | 'play' | 'keys' | 'eraser' | 'reset' | 'share' | 'link';
 
 /** Inner markup per icon (viewBox 0 0 24 24). */
-export const ICONS: Readonly<Record<IconName, string>> = {
+const ICONS: Readonly<Record<IconName, string>> = {
   // The Rise mark: a stroke that rises from the lower left and ends in a seed, with one leaf.
   mark:
     '<path d="M5 19.5c3.6 0 6.3-2.5 7-6.4.6-3.2 2.4-5.6 5.4-6.6"/>' +

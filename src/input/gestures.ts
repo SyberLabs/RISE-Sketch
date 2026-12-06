@@ -25,12 +25,12 @@ export const PINCH_DEAD = 0.04;
 /** Pen mode: a contact counts as "moved" for the both-moved pinch rule past this (px). */
 export const PINCH_MOVE = 4;
 /** Pen mode: a finger pans only after > 12 sp of motion within 250 ms. */
-export const FINGER_PAN_DIST = 12;
-export const FINGER_PAN_MS = 250;
+const FINGER_PAN_DIST = 12;
+const FINGER_PAN_MS = 250;
 /** Pen mode: a finger held still (< TAP_SLOP) this long, then dragged, lassos. */
-export const HOLD_LASSO_MS = 350;
+const HOLD_LASSO_MS = 350;
 /** Pen mode: drag distance after the hold that starts the lasso (px). */
-export const LASSO_START = 4;
+const LASSO_START = 4;
 /**
  * Mouse / desktop pen: travel that turns a press into a drag (right-drag erase,
  * Mod-drag lasso, Alt-drag). DESIGN §5 fixes it at ≥ 4 sp for right-drag; the same
@@ -110,7 +110,7 @@ export function isDoubleTap(px: number, py: number, pt: number, x: number, y: nu
   return dx * dx + dy * dy <= DOUBLE_TAP_DIST * DOUBLE_TAP_DIST;
 }
 
-export type FingerVerdict = 'pending' | 'pan' | 'lasso' | 'dead';
+type FingerVerdict = 'pending' | 'pan' | 'lasso' | 'dead';
 
 /**
  * Pen-mode one-finger classifier (DESIGN §5 pen device row, §3.4 pen-mode select):
@@ -142,7 +142,7 @@ export class FingerIntent {
 }
 
 /** Output of TwoFinger.update (reused). */
-export interface NavStep {
+interface NavStep {
   dx: number; dy: number;   // centroid motion since the last step, CSS px
   factor: number;           // zoom factor about (cx, cy); 1 = none
   cx: number; cy: number;   // current centroid

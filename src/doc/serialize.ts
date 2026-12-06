@@ -30,7 +30,7 @@ import type { RiseJson } from './migrate';
 /** Current `.rise` format version. */
 export const FORMAT_VERSION = 2;
 /** The `format` tag every `.rise` file carries. */
-export const FORMAT_TAG = 'rise';
+const FORMAT_TAG = 'rise';
 
 /** A file that is not a readable `.rise` document (bad JSON, wrong tag, newer version, bad field). */
 export class RiseFormatError extends Error {
@@ -404,7 +404,7 @@ export function sampleTimeFault(samples: Float32Array): number {
 }
 
 /** Options for parseDoc. */
-export interface ParseOptions {
+interface ParseOptions {
   /** Document id for the opened document (default: a fresh makeDocId). */
   id?: string;
   /** Wall clock for the fresh id, and if given also the opened document's `updated`. */

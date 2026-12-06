@@ -10,7 +10,7 @@ export interface DrawingPayload { schema: 'sketch.account-document.v1'; document
 export class AccountError extends Error { constructor(message: string, public readonly status = 0) { super(message); } }
 const record = (value: unknown): value is Record<string, unknown> => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 
-export async function accountRequest(path: string, body?: unknown, fetcher: typeof fetch = fetch, expectedUserId?: string): Promise<Record<string, unknown>> {
+async function accountRequest(path: string, body?: unknown, fetcher: typeof fetch = fetch, expectedUserId?: string): Promise<Record<string, unknown>> {
   let response: Response;
   try { response = await fetcher(`${ACCOUNT_ORIGIN}/admin/api/v1/${path}`, {
     credentials: 'include', cache: 'no-store',
