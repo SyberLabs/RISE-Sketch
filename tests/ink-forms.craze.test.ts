@@ -5,7 +5,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import type { Cooked } from '../src/core/types';
 import { craze } from '../src/ink/operators/craze.v1';
-import { opsIncremental, opsCook, cookedProblems, Hand, cookedHash } from './ink-forms.fixtures';
+import { opsIncremental, opsCook, cookedProblems, Hand, cookedHash, loop, corners, tap } from './ink-forms.fixtures';
 
 vi.setConfig({ testTimeout: 60000 });
 
@@ -18,17 +18,6 @@ const signature = (seed = 3): Hand => {
   h.moveTo(300, 40, 2.3, 0.25);
   return h;
 };
-const loop = (seed = 7): Hand => {
-  const h = new Hand(170, 90, { jitter: 0.15, seed, p: 0.6 });
-  h.arc(110, 90, 60, 0, 2 * Math.PI * 1.01, 0.8);
-  return h;
-};
-const corners = (seed = 9): Hand => {
-  const h = new Hand(10, 140, { jitter: 0.2, seed, p: 0.55 });
-  h.moveTo(60, 20, 0.5).moveTo(61, 21, 0.05).hold(70).moveTo(130, 150, 0.6).moveTo(131, 149, 0.05).hold(70);
-  h.moveTo(200, 20, 0.6).moveTo(201, 21, 0.05).hold(70).moveTo(280, 140, 0.9, 0.3);
-  return h;
-};
 const straight = (v: number, p: number, seed = 21, c = 0): Hand => {
   const h = new Hand(0, 60, { jitter: 0.15, seed, p, c });
   h.moveTo(160, 40, v).moveTo(320, 70, v).moveTo(480, 40, v);
@@ -37,11 +26,6 @@ const straight = (v: number, p: number, seed = 21, c = 0): Hand => {
 const sweep = (seed = 21): Hand => {
   const h = new Hand(0, 40, { jitter: 0.2, seed, p: 0.45 });
   h.moveTo(60, 0, 0.7, 0.75).arc(100, 40, 50, -Math.PI / 2, Math.PI / 2, 0.9).moveTo(200, 120, 1.2, 0.35);
-  return h;
-};
-const tap = (hold = 60, seed = 13, p = 0.65): Hand => {
-  const h = new Hand(0, 0, { jitter: 0.05, seed, p });
-  h.hold(hold);
   return h;
 };
 

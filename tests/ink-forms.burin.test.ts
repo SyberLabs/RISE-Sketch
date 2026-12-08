@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { burin } from '../src/ink/operators/burin.v1';
-import { opsIncremental, opsCook, cookedProblems, Hand, cookedHash } from './ink-forms.fixtures';
+import { opsIncremental, opsCook, cookedProblems, Hand, cookedHash, loop, corners, tap } from './ink-forms.fixtures';
 import type { Cooked } from '../src/core/types';
 
 // ---------------------------------------------------------------------------- gestures
@@ -12,25 +12,9 @@ const signature = (seed = 3, o: { alt?: number; az?: number } = {}) => {
   h.moveTo(300, 40, 2.3, 0.25);
   return h;
 };
-const loop = (seed = 7) => {
-  const h = new Hand(170, 90, { jitter: 0.15, seed, p: 0.6 });
-  h.arc(110, 90, 60, 0, 2 * Math.PI * 1.01, 0.8);
-  return h;
-};
-const corners = (seed = 9) => {
-  const h = new Hand(10, 140, { jitter: 0.2, seed, p: 0.55 });
-  h.moveTo(60, 20, 0.5).moveTo(61, 21, 0.05).hold(70).moveTo(130, 150, 0.6).moveTo(131, 149, 0.05).hold(70);
-  h.moveTo(200, 20, 0.6).moveTo(201, 21, 0.05).hold(70).moveTo(280, 140, 0.9, 0.3);
-  return h;
-};
 const straight = (p = 0.5, v = 0.6, seed = 21) => {
   const h = new Hand(0, 0, { jitter: 0.1, seed, p });
   h.moveTo(300, 0, v);
-  return h;
-};
-const tap = (hold = 60, seed = 13) => {
-  const h = new Hand(0, 0, { jitter: 0.05, seed, p: 0.65 });
-  h.hold(hold);
   return h;
 };
 const sweep = (seed = 21) => {

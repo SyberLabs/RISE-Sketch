@@ -5,11 +5,14 @@
  * tests check the renderer's choreography (holds, transactions, composites, commits).
  */
 import type {
-  AABB, Command, Cooked, Doc, DocChange, DocMeta, Priority, Scene, StrokeId, StrokeRecipe, Vec2,
+  AABB, Cooked, Priority, Scene, StrokeId, StrokeRecipe, Vec2,
 } from '../src/core/types';
 import { S } from '../src/core/types';
 import type { LiveHost, LiveLayerInternal, OverlayHost, OverlayInternal } from '../src/render/types';
 import { synthCooked } from './render-core.fixtures';
+import { FakeDoc } from './scene-sched.helpers';
+
+export { FakeDoc };
 
 // ---------------------------------------------------------------------------- event log
 
@@ -173,44 +176,6 @@ export function recipeAt(n: number, x: number, y: number, w = 60, h = 20, over: 
 export function cookOf(r: StrokeRecipe): Cooked {
   const s = r.samples, w = Number(r.stroke.size) || 3;
   return synthCooked([{ pts: [[s[S.X], s[S.Y], w], [s[S.STRIDE + S.X], s[S.STRIDE + S.Y], w]] }], 1, r.origin as [number, number]);
-}
-
-export class FakeDoc implements Doc {
-  meta: DocMeta = {
-    id: 'doc', title: 't', created: 0, updated: 0, docSeed: 1, counter: 0,
-    inkCounters: { graphite: 0, indigo: 0, oxide: 0, ochre: 0, moss: 0, rose: 0, spectral: 0, custom: 0 },
-    ground: 'night', camera: { cx: 0, cy: 0, scale: 1, rot: 0 },
-  };
-  private map = new Map<StrokeId, StrokeRecipe>();
-  private subs = new Set<(c: DocChange) => void>();
-  get(id: StrokeId): StrokeRecipe | undefined { return this.map.get(id); }
-  has(id: StrokeId): boolean { return this.map.has(id); }
-  ordered(): readonly StrokeRecipe[] { return [...this.map.values()].sort((a, b) => (a.id < b.id ? -1 : 1)); }
-  get size(): number { return this.map.size; }
-  apply(c: Command): Command {
-    const ch: DocChange = { added: [], removed: [], geometry: [], color: [], meta: false, view: false };
-    let inv: Command;
-    if (c.k === 'add') { for (const r of c.recipes) { this.map.set(r.id, r); ch.added.push(r.id); } inv = { k: 'remove', ids: c.recipes.map(r => r.id) }; }
-    else if (c.k === 'remove') {
-      const gone = c.ids.map(id => this.map.get(id)!).filter(Boolean);
-      for (const r of gone) { this.map.delete(r.id); ch.removed.push(r.id); }
-      inv = { k: 'add', recipes: gone };
-    } else if (c.k === 'replace') {
-      for (const r of c.after) {
-        const b = this.map.get(r.id);
-        this.map.set(r.id, r);
-        (b && b.geomRev === r.geomRev ? ch.color : ch.geometry).push(r.id);
-      }
-      inv = { k: 'replace', before: c.after, after: c.before };
-    } else inv = c;
-    for (const fn of this.subs) fn(ch);
-    return inv;
-  }
-  nextSeed(): number { return ++this.meta.counter; }
-  nextVariant(): number { return 0; }
-  nextId(): StrokeId { return String(++this.meta.counter).padStart(13, '0'); }
-  setView(): void { /* not needed */ }
-  subscribe(fn: (c: DocChange) => void): () => void { this.subs.add(fn); return () => { this.subs.delete(fn); }; }
 }
 
 const boxOfRecipe = (r: StrokeRecipe, c: Cooked | undefined): AABB =>

@@ -14,56 +14,13 @@ import { sprout as sprout1 } from '../src/ink/operators/sprout.v1';
 import { sprout as sprout2 } from '../src/ink/operators/sprout.v2';
 import {
   formRecipe, longStroke, loopStroke, tapStroke, Hand, cookedHash, cookedProblems, opsIncremental, opsCook,
+  wave, curl, ribbons, ribbonClear, type Ribbon,
 } from './ink-forms.fixtures';
 
 // cooks are heavy; other suites may share the CPU
 vi.setConfig({ testTimeout: 60000 });
 
-// ---------------------------------------------------------------------------- gestures
-
-/** A gentle wave: fern anchors (low curvature) with long shallow-angle branches. */
-const wave = (seed = 5, p = 0.6): Hand => {
-  const h = new Hand(0, 60, { jitter: 0.2, seed, p });
-  h.moveTo(150, 30, 0.5, 0.8).moveTo(300, 70, 0.5, 0.6).moveTo(420, 40, 0.6, 0.5);
-  return h;
-};
-/** A tight curve: coral anchors. */
-const curl = (seed = 7): Hand => {
-  const h = new Hand(0, 0, { jitter: 0.15, seed, p: 0.7 });
-  h.arc(60, 0, 60, Math.PI, 2.6 * Math.PI, 0.6);
-  return h;
-};
-
 // ---------------------------------------------------------------------------- geometry helpers
-
-interface Poly { gen: number; unit: number; x: number[]; y: number[]; w: number[] }
-function polys(c: Cooked): Poly[] {
-  const out: Poly[] = [];
-  for (let i = 0; i < c.nPolys; i++) {
-    const p: Poly = { gen: c.gen[i], unit: c.unit[i], x: [], y: [], w: [] };
-    for (let k = 0; k < c.count[i]; k++) {
-      const j = c.start[i] + k;
-      p.x.push(c.pts[4 * j]); p.y.push(c.pts[4 * j + 1]); p.w.push(c.pts[4 * j + 2]);
-    }
-    out.push(p);
-  }
-  return out;
-}
-
-/** Signed clearance of (x, y) from a ribbon: distance to its centreline minus its half width there. */
-function ribbonClear(r: Poly, x: number, y: number): number {
-  let best = Infinity;
-  const n = r.x.length;
-  if (n === 1) return Math.hypot(r.x[0] - x, r.y[0] - y) - r.w[0] / 2;
-  for (let k = 0; k + 1 < n; k++) {
-    const ax = r.x[k], ay = r.y[k], dx = r.x[k + 1] - ax, dy = r.y[k + 1] - ay, L2 = dx * dx + dy * dy;
-    let t = L2 > 0 ? ((x - ax) * dx + (y - ay) * dy) / L2 : 0;
-    t = t < 0 ? 0 : t > 1 ? 1 : t;
-    const d = Math.hypot(ax + dx * t - x, ay + dy * t - y) - (r.w[k] + (r.w[k + 1] - r.w[k]) * t) / 2;
-    if (d < best) best = d;
-  }
-  return best;
-}
 
 /** One branch's crotch: its generation, whether it leaves from an ancestor's edge, and how deep its crotch stacks on it. */
 interface Crotch { gen: number; connected: boolean; worst: number }
@@ -81,10 +38,10 @@ interface Crotch { gen: number; connected: boolean; worst: number }
  * hairlines and are skipped.
  */
 function crotches(c: Cooked, lo: number, hi: number, floor: number, crotch = 6): Crotch[] {
-  const P = polys(c), out: Crotch[] = [];
+  const P = ribbons(c), out: Crotch[] = [];
   for (const b of P) {
     if (b.gen < 1 || b.x.length < 2) continue;
-    let parent: Poly | null = null, pd = Infinity;
+    let parent: Ribbon | null = null, pd = Infinity;
     for (const q of P) {
       if (q.gen >= b.gen || q.gen < b.gen - 3 || (q.gen > 0 && q.unit !== b.unit)) continue;
       const d = ribbonClear(q, b.x[0], b.y[0]);
@@ -123,14 +80,14 @@ describe('Sprout v2: versioning (DESIGN §7.5 rule 8)', () => {
       const rows = h.rows();
       const a = cook(formRecipe(rows, { form: 'sprout', ...o })), b = cook(formRecipe(rows, { v: 2, form: 'sprout', ...o }));
       // the trunk is untouched
-      const ta = polys(a).filter(p => p.gen === 0), tb = polys(b).filter(p => p.gen === 0);
+      const ta = ribbons(a).filter(p => p.gen === 0), tb = ribbons(b).filter(p => p.gen === 0);
       expect(JSON.stringify(tb)).toBe(JSON.stringify(ta));
       // every v2 branch ends exactly where a v1 branch ends, no wider (a twig still in its
       // crotch at its tip is narrower)
       const tips = new Map<string, number>();
-      for (const p of polys(a)) if (p.gen >= 1) tips.set(`${p.gen}:${p.unit}:${p.x.at(-1)}:${p.y.at(-1)}`, p.w.at(-1)!);
+      for (const p of ribbons(a)) if (p.gen >= 1) tips.set(`${p.gen}:${p.unit}:${p.x.at(-1)}:${p.y.at(-1)}`, p.w.at(-1)!);
       let n = 0, same = 0;
-      for (const p of polys(b)) {
+      for (const p of ribbons(b)) {
         if (p.gen < 1) continue;
         const w = tips.get(`${p.gen}:${p.unit}:${p.x.at(-1)}:${p.y.at(-1)}`);
         expect(w).toBeDefined();
@@ -177,7 +134,7 @@ describe('Sprout v2: crotches', () => {
   }
   it('primaries leave from the trunk edge (connected, no gap wider than the clearance kept)', () => {
     const c = cook(formRecipe(wave(9).rows(), { v: 2, form: 'sprout', size: 22, base: 1 }));
-    const P = polys(c), trunk = P.filter(p => p.gen === 0);
+    const P = ribbons(c), trunk = P.filter(p => p.gen === 0);
     let n = 0;
     for (const b of P) {
       if (b.gen !== 1) continue;
@@ -191,7 +148,7 @@ describe('Sprout v2: crotches', () => {
   });
   it('a radial burst leaves the seed dot at its rim', () => {
     const c = cook(formRecipe(tapStroke(60).rows(), { v: 2, form: 'sprout', base: 3, radial: true, size: 22 }));
-    const P = polys(c), dot = P[0];
+    const P = ribbons(c), dot = P[0];
     expect(dot.gen).toBe(0);
     expect(dot.x.length).toBe(1);
     const prim = P.filter(p => p.gen === 1);
@@ -238,7 +195,7 @@ describe('Sprout v2: pipeline invariants', () => {
   it('rises continuously: drawn growth never shrinks and changes a little per 1/16 level', () => {
     const arc = (c: Cooked): number => {
       let s = 0;
-      for (const p of polys(c)) if (p.gen >= 1) for (let k = 1; k < p.x.length; k++) s += Math.hypot(p.x[k] - p.x[k - 1], p.y[k] - p.y[k - 1]);
+      for (const p of ribbons(c)) if (p.gen >= 1) for (let k = 1; k < p.x.length; k++) s += Math.hypot(p.x[k] - p.x[k - 1], p.y[k] - p.y[k - 1]);
       return s;
     };
     const rows = wave(3).rows();

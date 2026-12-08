@@ -1,15 +1,10 @@
 import { describe, it, expect } from 'vitest';
 import { plume } from '../src/ink/operators/plume.v1';
-import { opsIncremental, opsCook, cookedProblems, Hand, cookedHash } from './ink-forms.fixtures';
+import { opsIncremental, opsCook, cookedProblems, Hand, cookedHash, tap, sig } from './ink-forms.fixtures';
 import type { Cooked } from '../src/core/types';
 
 // ---------------------------------------------------------------------------- gestures
 
-const sig = (seed = 3) => {
-  const h = new Hand(0, 60, { jitter: 0.25, seed, p: 0.3 });
-  h.moveTo(40, 20, 0.5, 0.7).arc(80, 40, 45, Math.PI, 2.1 * Math.PI, 0.9).moveTo(150, 110, 1.3, 0.55).moveTo(300, 40, 2.3, 0.25);
-  return h;
-};
 const loop = (seed = 7, R = 60) => {
   const h = new Hand(110 + R, 90, { jitter: 0.15, seed, p: 0.6 });
   h.arc(110, 90, R, 0, 2 * Math.PI * 1.01, 0.8);
@@ -23,11 +18,6 @@ const corners = (seed = 9) => {
 const line = (v: number, p: number, seed: number) => {
   const h = new Hand(0, 60, { jitter: 0.2, seed, p });
   h.moveTo(120, 20, v).moveTo(240, 70, v).moveTo(380, 30, v);
-  return h;
-};
-const tap = (hold = 60, seed = 13) => {
-  const h = new Hand(0, 0, { jitter: 0.05, seed, p: 0.65 });
-  h.hold(hold);
   return h;
 };
 

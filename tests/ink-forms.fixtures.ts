@@ -5,6 +5,7 @@
 import type { Cooked, DraftStroke, FormId, NibId, Device, StrokeRecipe } from '../src/core/types';
 import { PL, S } from '../src/core/types';
 import { fnv1a } from '../src/core/det';
+import { clamp01 } from '../src/core/num';
 import { Hand, recipe, scribble, mulberry32 } from './ink-instrument.fixtures';
 import { cook, createIncrementalCook } from '../src/ink/cook';
 import type { FormOps } from '../src/ink/operators/types';
@@ -31,6 +32,78 @@ export function formRecipe(rows: Float32Array, o: FormOpts): StrokeRecipe {
     pools[i * PL.STRIDE + PL.T0] = 0; pools[i * PL.STRIDE + PL.T1] = 0;
   }
   return { ...r, form: { form: o.form, v: o.v ?? 1, base: o.base ?? (o.form === 'line' ? 0 : 2) }, pools, radial: o.radial ?? false };
+}
+
+/** The operator tests' shared gestures: a closed loop, three held corners, a held tap. */
+export const loop = (seed = 7): Hand => {
+  const h = new Hand(170, 90, { jitter: 0.15, seed, p: 0.6 });
+  h.arc(110, 90, 60, 0, 2 * Math.PI * 1.01, 0.8);
+  return h;
+};
+export const corners = (seed = 9): Hand => {
+  const h = new Hand(10, 140, { jitter: 0.2, seed, p: 0.55 });
+  h.moveTo(60, 20, 0.5).moveTo(61, 21, 0.05).hold(70).moveTo(130, 150, 0.6).moveTo(131, 149, 0.05).hold(70);
+  h.moveTo(200, 20, 0.6).moveTo(201, 21, 0.05).hold(70).moveTo(280, 140, 0.9, 0.3);
+  return h;
+};
+export const tap = (hold = 60, seed = 13, p = 0.65): Hand => {
+  const h = new Hand(0, 0, { jitter: 0.05, seed, p });
+  h.hold(hold);
+  return h;
+};
+
+/** A signature: an arc, a fast run and a flick. */
+export const sig = (seed = 3): Hand => {
+  const h = new Hand(0, 60, { jitter: 0.25, seed, p: 0.3 });
+  h.moveTo(40, 20, 0.5, 0.7).arc(80, 40, 45, Math.PI, 2.1 * Math.PI, 0.9).moveTo(150, 110, 1.3, 0.55).moveTo(300, 40, 2.3, 0.25);
+  return h;
+};
+/** A jitter-free straight run along y = 100. */
+export const straight = (speed: number, o: { p?: number; alt?: number; az?: number; c?: number; cs?: number; seed?: number; len?: number } = {}): Hand => {
+  const h = new Hand(0, 100, { jitter: 0, seed: o.seed ?? 1, p: o.p ?? 0.5, alt: o.alt, az: o.az, c: o.c, cs: o.cs });
+  h.moveTo(o.len ?? 400, 100, speed);
+  return h;
+};
+/** A gentle wave (the v2 operator tests). */
+export const wave = (seed = 5, p = 0.6): Hand => {
+  const h = new Hand(0, 60, { jitter: 0.2, seed, p });
+  h.moveTo(150, 30, 0.5, 0.8).moveTo(300, 70, 0.5, 0.6).moveTo(420, 40, 0.6, 0.5);
+  return h;
+};
+/** A tight curve. */
+export const curl = (seed = 7): Hand => {
+  const h = new Hand(0, 0, { jitter: 0.15, seed, p: 0.7 });
+  h.arc(60, 0, 60, Math.PI, 2.6 * Math.PI, 0.6);
+  return h;
+};
+
+/** Every poly as per-point arrays (the v2 operator tests). */
+export interface Ribbon { gen: number; tone: number; unit: number; born: number; x: number[]; y: number[]; w: number[]; a: number[] }
+export function ribbons(c: Cooked): Ribbon[] {
+  const out: Ribbon[] = [];
+  for (let i = 0; i < c.nPolys; i++) {
+    const p: Ribbon = { gen: c.gen[i], tone: c.tone[i], unit: c.unit[i], born: c.born[i], x: [], y: [], w: [], a: [] };
+    for (let k = 0; k < c.count[i]; k++) {
+      const j = c.start[i] + k;
+      p.x.push(c.pts[4 * j]); p.y.push(c.pts[4 * j + 1]); p.w.push(c.pts[4 * j + 2]); p.a.push(c.pts[4 * j + 3]);
+    }
+    out.push(p);
+  }
+  return out;
+}
+
+/** Signed clearance of (x, y) from a ribbon: distance to its centreline minus its half width there. */
+export function ribbonClear(r: Ribbon, x: number, y: number): number {
+  let best = Infinity;
+  const n = r.x.length;
+  if (n === 1) return Math.hypot(r.x[0] - x, r.y[0] - y) - r.w[0] / 2;
+  for (let k = 0; k + 1 < n; k++) {
+    const ax = r.x[k], ay = r.y[k], dx = r.x[k + 1] - ax, dy = r.y[k + 1] - ay, L2 = dx * dx + dy * dy;
+    const t = clamp01(L2 > 0 ? ((x - ax) * dx + (y - ay) * dy) / L2 : 0);
+    const d = Math.hypot(ax + dx * t - x, ay + dy * t - y) - (r.w[k] + (r.w[k + 1] - r.w[k]) * t) / 2;
+    if (d < best) best = d;
+  }
+  return best;
 }
 
 /** A long, varied pen stroke: speed changes, corners, a hold, curves, a fast flick. */

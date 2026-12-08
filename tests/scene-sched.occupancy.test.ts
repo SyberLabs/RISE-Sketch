@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { createOccupancy, levelFor, sameFootprint } from '../src/scene/occupancy';
 import { smoothstep } from '../src/core/num';
-import { linePts, makeRecipe, mulberry } from './scene-sched.helpers';
+import { linePts, makeRecipe } from './scene-sched.helpers';
+import { mulberry32 } from './ink-instrument.fixtures';
 import { S } from '../src/core/types';
 import type { StrokeRecipe } from '../src/core/types';
 
@@ -52,7 +53,7 @@ describe('occupancy levels', () => {
 
 describe('occupancy add/remove', () => {
   it('returns exactly to zero after adding and removing in any order', () => {
-    const rnd = mulberry(1234);
+    const rnd = mulberry32(1234);
     const occ = createOccupancy();
     const strokes = Array.from({ length: 120 }, (_, i) => randomStroke(rnd, i));
     for (const r of strokes) occ.add(r);
@@ -74,7 +75,7 @@ describe('occupancy add/remove', () => {
   });
 
   it('values do not depend on insertion order (bitwise)', () => {
-    const rnd = mulberry(77);
+    const rnd = mulberry32(77);
     const strokes = Array.from({ length: 60 }, (_, i) => {
       const r = randomStroke(rnd, i);
       return makeRecipe({ n: i, pts: Array.from({ length: r.samples.length / 9 }, (_, k) => [r.samples[k * 9], r.samples[k * 9 + 1]] as [number, number]), z: 1, size: r.stroke.size });
@@ -295,7 +296,7 @@ describe('occupancy: corrupt input and extreme zoom never hang', () => {
 
 describe('occupancy: lazy blocks', () => {
   const strokesFor = (seed: number, count: number) => {
-    const rnd = mulberry(seed);
+    const rnd = mulberry32(seed);
     return Array.from({ length: count }, (_, i) => makeRecipe({
       n: i,
       pts: Array.from({ length: 30 }, (_, k) => [Math.cos(i + k * 0.2) * (40 + i) + i * 3, Math.sin(i * 0.7 + k * 0.15) * 60] as [number, number]),
@@ -366,7 +367,7 @@ describe('occupancy: lazy blocks', () => {
     ref.build(50, 0, 3000, 4);
     ref.build(50, 0, 3000, 1);
     const g = createOccupancy();
-    const rnd = mulberry(8);
+    const rnd = mulberry32(8);
     for (let step = 0; step < 400; step++) {
       const k = rnd();
       const r = rs[Math.floor(rnd() * rs.length)];

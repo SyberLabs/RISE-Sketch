@@ -1,33 +1,11 @@
 import { describe, it, expect } from 'vitest';
 import { ripple, ringsAt, ringBucket, baseOffset } from '../src/ink/operators/ripple.v2';
-import { opsIncremental, opsCook, opsLive, cookedProblems, Hand, cookedHash } from './ink-forms.fixtures';
+import { opsIncremental, opsCook, opsLive, cookedProblems, Hand, cookedHash, loop, corners, tap, sig, straight } from './ink-forms.fixtures';
 import { spineOf } from '../src/ink/cook';
 import type { Cooked } from '../src/core/types';
 
 // ---------------------------------------------------------------------------- gestures
 
-const sig = (seed = 3) => {
-  const h = new Hand(0, 60, { jitter: 0.25, seed, p: 0.3 });
-  h.moveTo(40, 20, 0.5, 0.7).arc(80, 40, 45, Math.PI, 2.1 * Math.PI, 0.9).moveTo(150, 110, 1.3, 0.55).moveTo(300, 40, 2.3, 0.25);
-  return h;
-};
-const loop = (seed = 7) => {
-  const h = new Hand(170, 90, { jitter: 0.15, seed, p: 0.6 });
-  h.arc(110, 90, 60, 0, 2 * Math.PI * 1.01, 0.8);
-  return h;
-};
-const corners = (seed = 9) => {
-  const h = new Hand(10, 140, { jitter: 0.2, seed, p: 0.55 });
-  h.moveTo(60, 20, 0.5).moveTo(61, 21, 0.05).hold(70).moveTo(130, 150, 0.6).moveTo(131, 149, 0.05).hold(70);
-  h.moveTo(200, 20, 0.6).moveTo(201, 21, 0.05).hold(70).moveTo(280, 140, 0.9, 0.3);
-  return h;
-};
-const straight = (speed: number, o: { p?: number; alt?: number; az?: number; c?: number; cs?: number; seed?: number } = {}) => {
-  const h = new Hand(0, 100, { jitter: 0, seed: o.seed ?? 1, p: o.p ?? 0.5, alt: o.alt, az: o.az, c: o.c, cs: o.cs });
-  h.moveTo(400, 100, speed);
-  return h;
-};
-const tap = (hold = 60, seed = 13) => { const h = new Hand(0, 0, { jitter: 0.05, seed, p: 0.65 }); h.hold(hold); return h; };
 const longSlow = () => {
   const h = new Hand(0, 0, { jitter: 0.1, seed: 5, p: 0.9 });
   for (let i = 0; i < 12; i++) h.arc(200 * (i % 2), 0, 200, i % 2 ? Math.PI : 0, i % 2 ? 2 * Math.PI : Math.PI, 0.2);

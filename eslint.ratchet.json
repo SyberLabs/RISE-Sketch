@@ -722,7 +722,6 @@
   "complexity": 9
  },
  "tests/ink-forms.drift2.test.ts": {
-  "no-nested-ternary": "off",
   "complexity": 12,
   "max-depth": 4
  },
@@ -775,8 +774,8 @@
   "@typescript-eslint/no-unnecessary-condition": "off"
  },
  "tests/ink-forms.sprout2.test.ts": {
-  "no-nested-ternary": "off",
   "complexity": 19,
+  "no-nested-ternary": "off",
   "@typescript-eslint/no-non-null-assertion": "off"
  },
  "tests/ink-instrument.calib.test.ts": {
@@ -885,7 +884,6 @@
  "tests/render-world.dom.ts": {
   "@typescript-eslint/no-unnecessary-condition": "off",
   "@typescript-eslint/strict-boolean-expressions": "off",
-  "complexity": 10,
   "@typescript-eslint/no-non-null-assertion": "off"
  },
  "tests/render-world.glyphs.test.ts": {
