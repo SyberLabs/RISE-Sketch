@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { plait, OVER, UNDER, crossingArc, strandSine, underA, periodFor, ampFor, gapOf, T_OVER, T_UNDER } from '../src/ink/operators/plait.v1';
-import { opsIncremental, opsCook, opsLive, cookedProblems, Hand, cookedHash, formRecipe } from './ink-forms.fixtures';
+import { opsIncremental, opsCook, opsLive, cookedProblems, Hand, cookedHash, formRecipe, loop, corners, tap, straight } from './ink-forms.fixtures';
 import { cook, spineOf } from '../src/ink/cook';
 import type { Cooked } from '../src/core/types';
 
@@ -12,23 +12,6 @@ const sig = (seed = 3) => {
   h.moveTo(150, 110, 1.3, 0.55).arc(200, 110, 50, Math.PI, 1.9 * Math.PI, 1.6).moveTo(300, 40, 2.3, 0.25);
   return h;
 };
-const loop = (seed = 7) => {
-  const h = new Hand(170, 90, { jitter: 0.15, seed, p: 0.6 });
-  h.arc(110, 90, 60, 0, 2 * Math.PI * 1.01, 0.8);
-  return h;
-};
-const corners = (seed = 9) => {
-  const h = new Hand(10, 140, { jitter: 0.2, seed, p: 0.55 });
-  h.moveTo(60, 20, 0.5).moveTo(61, 21, 0.05).hold(70).moveTo(130, 150, 0.6).moveTo(131, 149, 0.05).hold(70);
-  h.moveTo(200, 20, 0.6).moveTo(201, 21, 0.05).hold(70).moveTo(280, 140, 0.9, 0.3);
-  return h;
-};
-const straight = (speed: number, o: { p?: number; alt?: number; az?: number; c?: number; cs?: number; seed?: number; len?: number } = {}) => {
-  const h = new Hand(0, 100, { jitter: 0, seed: o.seed ?? 1, p: o.p ?? 0.5, alt: o.alt, az: o.az, c: o.c, cs: o.cs });
-  h.moveTo(o.len ?? 400, 100, speed);
-  return h;
-};
-const tap = (hold = 60, seed = 13) => { const h = new Hand(0, 0, { jitter: 0.05, seed, p: 0.65 }); h.hold(hold); return h; };
 const speedStroke = (v: number, p: number, seed: number) => {
   const h = new Hand(0, 60, { jitter: 0.2, seed, p });
   h.moveTo(120, 20, v).moveTo(240, 70, v).moveTo(380, 30, v);

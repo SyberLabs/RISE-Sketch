@@ -4,8 +4,9 @@ import type { SceneDeps } from '../src/scene/scene';
 import { createJobs } from '../src/sched/jobs';
 import type { Cooked, StrokeId, StrokeRecipe } from '../src/core/types';
 import {
-  FakeDoc, fakeClock, fakeSpineOf, linePts, makeRecipe, mulberry, trunkCooked,
+  FakeDoc, fakeClock, fakeSpineOf, linePts, makeRecipe, trunkCooked,
 } from './scene-sched.helpers';
+import { mulberry32 } from './ink-instrument.fixtures';
 import type { PolySpec } from './scene-sched.helpers';
 
 /** A scene over a FakeDoc with a counting fake cook (trunk + whatever `extras` says). */
@@ -499,7 +500,7 @@ describe('scene: lifecycle', () => {
   });
 
   it('random command soak keeps index, occupancy and cache coherent with the doc', async () => {
-    const rnd = mulberry(4242);
+    const rnd = mulberry32(4242);
     const s = setup([], { cacheBytes: 40_000 });
     const live = new Map<StrokeId, StrokeRecipe>();
     let n = 0;

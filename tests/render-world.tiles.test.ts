@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { TileCache, TILE_PX, densityOf, levelFor, pushRect, tileDocSize, unionRects, type Rect } from '../src/render/tiles';
 import type { AABB, Camera } from '../src/core/types';
-import { FakeCanvas, FakeCtx, FakeWorld, NC, forCells, isect, rng, stampDraw } from './render-world.helpers';
+import { FakeCanvas, FakeCtx, FakeWorld, NC, forCells, isect, stampDraw } from './render-world.helpers';
+import { mulberry32 } from './ink-instrument.fixtures';
 
 const cam = (cx: number, cy: number, scale: number): Camera => ({ cx, cy, scale, rot: 0 });
 
@@ -59,7 +60,7 @@ describe('tile levels', () => {
     expect(densityOf(-3)).toBeCloseTo(Math.pow(2, -1.5), 15);
     expect(tileDocSize(0)).toBe(512);
     expect(tileDocSize(2)).toBe(256);
-    const r = rng(7);
+    const r = mulberry32(7);
     for (let i = 0; i < 2000; i++) {
       const s = 0.05 * Math.pow(640, r()), d = [1, 1.25, 1.5, 2, 2.625, 3][Math.floor(r() * 6)];
       const k = s * d, dens = densityOf(levelFor(s, d));
@@ -354,7 +355,7 @@ describe('forget()', () => {
 describe('tile cache: random operations stay exact', () => {
   for (const seed of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]) {
     it(`seed ${seed}`, () => {
-      const r = rng(seed * 7919);
+      const r = mulberry32(seed * 7919);
       const w = new FakeWorld();
       const tc = new TileCache(w, seed % 2 ? 'night' : 'paper', 1e12, stampDraw);
       const views = [cam(256, 256, 1), cam(300, 200, 0.5), cam(256, 256, 2), cam(0, 0, 1.5), cam(700, 500, 1)];

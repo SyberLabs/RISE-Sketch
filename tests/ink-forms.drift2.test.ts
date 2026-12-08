@@ -16,6 +16,7 @@ import { drift as drift1 } from '../src/ink/operators/drift.v1';
 import { drift as drift2 } from '../src/ink/operators/drift.v2';
 import {
   formRecipe, longStroke, loopStroke, tapStroke, Hand, cookedHash, cookedProblems, opsIncremental, opsCook,
+  wave, curl, ribbons, ribbonClear, type Ribbon,
 } from './ink-forms.fixtures';
 
 // cooks are heavy; other suites may share the CPU
@@ -23,56 +24,16 @@ vi.setConfig({ testTimeout: 60000 });
 
 // ---------------------------------------------------------------------------- gestures
 
-/** A gentle wave, fast enough that filaments carry momentum along the trunk. */
-const wave = (seed = 5, p = 0.6): Hand => {
-  const h = new Hand(0, 60, { jitter: 0.2, seed, p });
-  h.moveTo(150, 30, 0.5, 0.8).moveTo(300, 70, 0.5, 0.6).moveTo(420, 40, 0.6, 0.5);
-  return h;
-};
 /** A slow straight line (little momentum: filaments follow the field from the start). */
 const slow = (seed = 7): Hand => {
   const h = new Hand(0, 0, { jitter: 0.15, seed, p: 0.7 });
   h.moveTo(320, -40, 0.15, 0.7);
   return h;
 };
-/** A tight curve. */
-const curl = (seed = 7): Hand => {
-  const h = new Hand(0, 0, { jitter: 0.15, seed, p: 0.7 });
-  h.arc(60, 0, 60, Math.PI, 2.6 * Math.PI, 0.6);
-  return h;
-};
 
 // ---------------------------------------------------------------------------- geometry helpers
 
-interface Poly { gen: number; tone: number; unit: number; born: number; x: number[]; y: number[]; w: number[]; a: number[] }
-function polys(c: Cooked): Poly[] {
-  const out: Poly[] = [];
-  for (let i = 0; i < c.nPolys; i++) {
-    const p: Poly = { gen: c.gen[i], tone: c.tone[i], unit: c.unit[i], born: c.born[i], x: [], y: [], w: [], a: [] };
-    for (let k = 0; k < c.count[i]; k++) {
-      const j = c.start[i] + k;
-      p.x.push(c.pts[4 * j]); p.y.push(c.pts[4 * j + 1]); p.w.push(c.pts[4 * j + 2]); p.a.push(c.pts[4 * j + 3]);
-    }
-    out.push(p);
-  }
-  return out;
-}
-
-/** Signed clearance of (x, y) from a ribbon: distance to its centreline minus its half width there. */
-function ribbonClear(r: Poly, x: number, y: number): number {
-  let best = Infinity;
-  const n = r.x.length;
-  if (n === 1) return Math.hypot(r.x[0] - x, r.y[0] - y) - r.w[0] / 2;
-  for (let k = 0; k + 1 < n; k++) {
-    const ax = r.x[k], ay = r.y[k], dx = r.x[k + 1] - ax, dy = r.y[k + 1] - ay, L2 = dx * dx + dy * dy;
-    let t = L2 > 0 ? ((x - ax) * dx + (y - ay) * dy) / L2 : 0;
-    t = t < 0 ? 0 : t > 1 ? 1 : t;
-    const d = Math.hypot(ax + dx * t - x, ay + dy * t - y) - (r.w[k] + (r.w[k + 1] - r.w[k]) * t) / 2;
-    if (d < best) best = d;
-  }
-  return best;
-}
-const trunkClear = (trunk: Poly[], x: number, y: number): number => {
+const trunkClear = (trunk: Ribbon[], x: number, y: number): number => {
   let best = Infinity;
   for (const t of trunk) best = Math.min(best, ribbonClear(t, x, y));
   return best;
@@ -83,11 +44,11 @@ const trunkClear = (trunk: Poly[], x: number, y: number): number => {
  * poly's born arc plus its own): the stretch a filament released at s pours off. Elsewhere a
  * stroke that curls back onto itself is crossed, not stacked on.
  */
-function trunkNear(trunk: Poly[], s: number, win: number): Poly[] {
-  const out: Poly[] = [];
+function trunkNear(trunk: Ribbon[], s: number, win: number): Ribbon[] {
+  const out: Ribbon[] = [];
   const lo = s - win, hi = s + win;
   for (const t of trunk) {
-    const q: Poly = { ...t, x: [], y: [], w: [], a: [] };
+    const q: Ribbon = { ...t, x: [], y: [], w: [], a: [] };
     const put = (k: number, u: number): void => {
       const k1 = Math.min(k + 1, t.x.length - 1);
       q.x.push(t.x[k] + (t.x[k1] - t.x[k]) * u); q.y.push(t.y[k] + (t.y[k1] - t.y[k]) * u);
@@ -116,7 +77,7 @@ interface Root { gap: number; worst: number }
  * skipped. With `whole`, every poly of every filament, all its points.
  */
 function roots(c: Cooked, floor: number, crotch = 6, whole = false): Root[] {
-  const P = polys(c), all = P.filter(p => p.gen === 0), out: Root[] = [];
+  const P = ribbons(c), all = P.filter(p => p.gen === 0), out: Root[] = [];
   for (const b of P) {
     if (b.gen !== 1 || (!whole && b.tone % 5 !== 1) || b.x.length < 2) continue;
     const trunk = trunkNear(all, b.born, 6);
@@ -150,7 +111,7 @@ describe('Drift v2: versioning (DESIGN §7.5 rule 8)', () => {
     for (const [h, o] of [[longStroke(3), {}], [wave(), { size: 22 }], [curl(), { base: 4 }], [tapStroke(60), { radial: true, base: 3, size: 22 }]] as const) {
       const rows = h.rows();
       const a = cook(formRecipe(rows, { form: 'drift', ...o })), b = cook(formRecipe(rows, { v: 2, form: 'drift', ...o }));
-      const ta = polys(a).filter(p => p.gen === 0), tb = polys(b).filter(p => p.gen === 0);
+      const ta = ribbons(a).filter(p => p.gen === 0), tb = ribbons(b).filter(p => p.gen === 0);
       expect(JSON.stringify(tb)).toBe(JSON.stringify(ta));
       expect(b.nPolys).toBe(a.nPolys);
       expect(b.nPts).toBe(a.nPts);
@@ -203,7 +164,7 @@ describe('Drift v2: roots', () => {
   it('a radial burst leaves the seed dot at its rim', () => {
     for (const size of [3, 22]) {
       const c = cook(formRecipe(tapStroke(60).rows(), { v: 2, form: 'drift', base: 3, radial: true, size }));
-      const P = polys(c), dot = P[0];
+      const P = ribbons(c), dot = P[0];
       expect(dot.gen).toBe(0);
       expect(dot.x.length).toBe(1);
       const first = P.filter(p => p.gen === 1 && p.tone % 5 === 1);
@@ -257,12 +218,12 @@ describe('Drift v2: pipeline invariants', () => {
   it('rises continuously: drawn growth never shrinks and changes a little per 1/16 level', () => {
     const arc = (c: Cooked): number => {
       let s = 0;
-      for (const p of polys(c)) if (p.gen >= 1) for (let k = 1; k < p.x.length; k++) s += Math.hypot(p.x[k] - p.x[k - 1], p.y[k] - p.y[k - 1]);
+      for (const p of ribbons(c)) if (p.gen >= 1) for (let k = 1; k < p.x.length; k++) s += Math.hypot(p.x[k] - p.x[k - 1], p.y[k] - p.y[k - 1]);
       return s;
     };
     const ink = (c: Cooked): number => {
       let s = 0;
-      for (const p of polys(c)) if (p.gen >= 1) for (let k = 1; k < p.x.length; k++) s += Math.hypot(p.x[k] - p.x[k - 1], p.y[k] - p.y[k - 1]) * (p.w[k] + p.w[k - 1]) / 2;
+      for (const p of ribbons(c)) if (p.gen >= 1) for (let k = 1; k < p.x.length; k++) s += Math.hypot(p.x[k] - p.x[k - 1], p.y[k] - p.y[k - 1]) * (p.w[k] + p.w[k - 1]) / 2;
       return s;
     };
     const rows = wave(3).rows();
@@ -282,7 +243,7 @@ describe('Drift v2: pipeline invariants', () => {
   it('keeps the wake lush and the trunk clear: as much ink outside the trunk as v1, a fraction inside', () => {
     // filament ink (∫ w ds) whose centreline lies outside / inside the trunk (anywhere along it)
     const ink = (c: Cooked): [number, number] => {
-      const P = polys(c), trunk = P.filter(p => p.gen === 0);
+      const P = ribbons(c), trunk = P.filter(p => p.gen === 0);
       let out = 0, inn = 0;
       for (const p of P) {
         if (p.gen < 1) continue;

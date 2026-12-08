@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { RTree } from '../src/scene/rtree';
 import type { AABB } from '../src/core/types';
-import { mulberry } from './scene-sched.helpers';
+import { mulberry32 } from './ink-instrument.fixtures';
 
 const hits = (a: AABB, b: AABB) => a.x0 <= b.x1 && a.x1 >= b.x0 && a.y0 <= b.y1 && a.y1 >= b.y0;
 
@@ -22,7 +22,7 @@ function brute(boxes: Map<number, AABB>, q: AABB): number[] {
 
 describe('rtree vs brute force', () => {
   it('10k boxes, 1k queries; then 5k removals and 1k more queries', () => {
-    const rnd = mulberry(7);
+    const rnd = mulberry32(7);
     const tree = new RTree<number>();
     const boxes = new Map<number, AABB>();
     for (let i = 0; i < 10000; i++) {
@@ -66,7 +66,7 @@ describe('rtree vs brute force', () => {
   });
 
   it('interleaved inserts, moves and removals stay consistent', () => {
-    const rnd = mulberry(99);
+    const rnd = mulberry32(99);
     const tree = new RTree<string>();
     const boxes = new Map<string, AABB>();
     for (let step = 0; step < 6000; step++) {

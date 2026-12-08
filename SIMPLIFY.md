@@ -111,3 +111,45 @@ Not run: `scripts/account-e2e.mjs`, `scripts/bench-zoom.mjs`, the CI `--budget` 
   `input/arbiter.ts`, `render/tiles.ts`, `render/tessellate.ts`.
 - 330 non-null assertions and 127 strict-boolean findings sit behind the ratchet.
 - Turn on `exactOptionalPropertyTypes` (35 call sites) and, file by file, `noUncheckedIndexedAccess`.
+
+## Round 3 (2026-12-08)
+
+Same counting command as above. **59,843 lines** (60,034 at the start of the round, −191);
+cumulative 71,501 → 59,843, **1.19×**. Still well under 2×, and it cannot get there without
+removing features or rewriting the drawing engine.
+
+Collapsed (tests only; `src/` had no second copy of anything this pass could merge):
+
+- **Copy-pasted operator-test gestures** (`loop`, `corners`, `tap`, `sig`, `straight`) in seven
+  `ink-forms.*.test.ts` files: one copy each in `ink-forms.fixtures.ts` (about −95 net).
+- **Drift v2 / Sprout v2 test helpers** (`wave`, `curl`, the per-point poly reader,
+  `ribbonClear`): one copy in the fixtures (about −40 net).
+- **Three mulberry32 RNGs** (`rng`, `mulberry`, `mulberry32`): one, `mulberry32` (about −17 net).
+- **Two `FakeDoc` test doubles**: the render-world rig reuses the scene-sched one (−35).
+- `eslint.ratchet.json` regenerated: three entries dropped, none raised.
+
+Considered and not done:
+
+- `sprout.v1`/`sprout.v2` and `drift.v1`/`drift.v2` share ~130 lines of constants and helpers.
+  Sharing them means editing the v1 files, and DESIGN §7.5 rule 9 says "Never edit v1".
+- `src/` duplicate scan (6-line windows across files) finds nothing else over 3 windows.
+  Unused-export scan: none left after round 1.
+
+Feature candidates (owner's call; none removed). Even all of them is about 3,000 lines, which
+would take the cumulative ratio to about 1.26×, not 2×:
+
+| Feature | Lines |
+|---|---|
+| Share timelapse (`export/timelapse.ts`, `export/mp4.ts`) | 553 |
+| Remix links (`persist/remix.ts`, `app/remix.ts`) | 370 |
+| Replay and the first-run seed (`app/replay.ts`, `render/live/play.ts`, `assets/seed.ts`) | 581 |
+| Account backups (`account/*`) | 240 |
+| Remixable PNGs (`persist/pngproject.ts`) | 103 |
+| Charcoal paper tooth (`ink/tooth.ts`, `render/tooth.ts`) | 504 |
+| Night bloom (`render/bloom.ts`) | 273 |
+| Recent drawings (`ui/recent.ts`) | 186 |
+
+(Sizes are the main module only; their tests and e2e scenarios would go with them.)
+
+Verified: `npm run typecheck` pass; `npx eslint .` pass; `npx vitest run` 84 files,
+1,254 tests pass (same count as before the round).
